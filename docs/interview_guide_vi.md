@@ -213,7 +213,11 @@ chỉnh α trên dev (chọn 0,9 theo NDCG@10), RRF dùng k = 60 mặc định, 
 **13. Vì sao hybrid lại kém hơn graph?**
 RRF cho các bộ truy xuất trọng số bằng nhau. BM25 và LSA đẩy các thực thể
 "ẩn" mà chỉ đồ thị tìm được xuống dưới. Kết hợp ba: 0,763 so với 0,895. Bài
-học: kết hợp không tự động tốt hơn; nên dùng đồ thị làm bước đầu, văn bản làm dự phòng.
+học: kết hợp không tự động tốt hơn; nên dùng đồ thị làm bước đầu, văn bản làm
+dự phòng. Em đã thử đúng cách đó (cascade: đồ thị trước, BM25 lấp chỗ trống) và
+kết quả **y hệt** đồ thị riêng, vì câu nào trong benchmark cũng nhận ra được ít
+nhất một thực thể nên BM25 không bao giờ được dùng. Em vẫn giữ nó như lưới an
+toàn cho câu hỏi ngoài đồ thị, nhưng không tính là cải thiện.
 
 **14. Kết quả có ý nghĩa thống kê không?**
 Bootstrap ghép cặp trên 1.121 câu: Graph − BM25 = +0,146 NDCG@10, khoảng tin
@@ -223,6 +227,11 @@ cậy 95% 0,136–0,157, không chứa 0.
 174 câu thiếu bằng chứng trong top 10: 68 câu "nhóm nào cùng công ty" có
 nhiều đáp án hợp lệ, 106 câu thực thể tới được nhưng xếp dưới 10, thường là
 công ty cách 2 bước sau một nhóm có rất nhiều bài hát (PageRank bị loãng).
+Từ phân tích lỗi này em cho cạnh MEMBER_OF/SUBUNIT_OF và MANAGED_BY trọng số
+×4 (chọn trên dev từ lưới 48 cấu hình): đủ bằng chứng 84,5% → 88,0% (+3,6 điểm,
+CI 2,3–4,9), câu 3 bước 74,6% → 85,8%, số câu trượt 174 → 134. NDCG@10 gần như
+không đổi (0,898) và MRR giảm nhẹ (0,926 → 0,916), vì thực thể đứng đầu hiếm khi
+thay đổi; cái lợi là kéo được thực thể ẩn vào top 10.
 
 **16. Chatbot cải thiện từ 72% lên 98% bằng cách nào?**
 Sửa khớp tên thành viên theo chuỗi con, sửa định tuyến câu "cùng công ty",
@@ -230,10 +239,10 @@ thêm bộ kiểm tra sự thật trả lời câu hỏi đóng bằng phép gia
 thị. Held-out: 71,2% → 97,9%. Lưu ý: câu hỏi sinh từ chính đồ thị.
 
 **17. Nếu có thêm thời gian bạn làm gì?**
-PPR có trọng số theo loại cạnh, embedding nơ-ron, bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
+Embedding nơ-ron (đã có ô notebook, bật bằng `RUN_NEURAL_DENSE=1`), bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
 
 **18. Làm sao đảm bảo tái lập?**
-Seed cố định, notebook sinh từ script, 30 test pytest, CI chạy test và notebook
+Seed cố định, notebook sinh từ script, 32 test pytest, CI chạy test và notebook
 ở chế độ nhanh, metrics lưu vào file CSV/JSON trong repo.
 
 **20. Bản nâng cấp khác gì code gốc của bạn?**

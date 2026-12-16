@@ -28,8 +28,8 @@ next to what the 2025 code produced on the same data.
 | PageRank #1 | *Diễn viên* (occupation) | JYP Entertainment (entity graph) |
 | Small world | σ = 42.6 from random-graph formulas, full graph | σ = 8.4 against a degree-preserving null, artist network |
 | Communities | 1,829 (isolated nodes counted), Q = 0.621, one run | 28 on the connected entity graph, Q = 0.788 ± 0.001 over 10 seeds, ARI 0.54 with companies |
-| Retrieval NDCG@10 (held-out) | 0.782 (original GraphRAG) | 0.895 (graph linking + PPR) |
-| Full evidence in top 10 | 53.1% | 84.5% |
+| Retrieval NDCG@10 (held-out) | 0.782 (original GraphRAG) | 0.898 (relation-weighted graph PPR) |
+| Full evidence in top 10 | 53.1% | 88.0% |
 | Chatbot benchmark accuracy | 72.1% | 97.7% |
 
 ## Executive summary
@@ -48,7 +48,10 @@ next to what the 2025 code produced on the same data.
   (entity linking + personalized PageRank) reaches **NDCG@10 0.895** and
   retrieves the complete evidence chain for **84.5%** of questions, against
   0.782 / 53.1% for the original chatbot retriever and 0.749 / 59.4% for the
-  best BM25 variant. Equal-weight hybrid fusion is worse than graph retrieval alone.
+  best BM25 variant. Weighting membership and management edges 4× (tuned on
+  dev, after error analysis) lifts the evidence rate to **88.0%** and 3-hop
+  evidence from 74.6% to 85.8%. Equal-weight hybrid fusion is worse than graph
+  retrieval alone.
 * Chatbot fixes (name matching, a deterministic fact checker): graph-only
   benchmark accuracy **72.1% → 97.7%** (held-out half 71.2% → 97.9%).
 
@@ -74,7 +77,7 @@ ability to retrieve the right part of that graph. This project asks:
 | Centrality | Degree, betweenness and PageRank agree (Spearman 0.87–0.93); eigenvector centrality does not (0.30–0.54) | `centrality_spearman.csv` |
 | Small world | Artist network: transitivity 0.517 vs 0.051 (degree-preserving null), path length 3.34 vs 2.78 | `small_world_test.csv` |
 | Communities | Louvain Q = 0.788 ± 0.001 over 10 seeds; label propagation Q = 0.634 with 363 communities | `community_methods.csv` |
-| Retrieval | Graph retrieval NDCG@10 0.895 vs 0.782 for the original GraphRAG (+0.113, 95% CI 0.101–0.125) and 0.749 for BM25 | `retrieval_heldout_summary.csv`, `retrieval_bootstrap.csv` |
+| Retrieval | Graph retrieval NDCG@10 0.895 (0.898 relation-weighted, AllEvidence@10 88.0%) vs 0.782 for the original GraphRAG (+0.113, 95% CI 0.101–0.125) and 0.749 for BM25 | `retrieval_heldout_summary.csv`, `retrieval_bootstrap.csv` |
 | Retrieval | Adding relation sentences to BM25 documents: NDCG@10 0.436 → 0.749 | same |
 
 ## Dataset and data source
@@ -157,14 +160,21 @@ median per query on a 4-core x86 CPU):
 | BM25 (+ relation sentences) | 0.829 | 0.844 | 0.749 | 0.594 | 0.330 | 0.11 |
 | TF-IDF char 3–5 | 0.713 | 0.753 | 0.630 | 0.466 | 0.228 | 2.4 |
 | Dense LSA-256 | 0.577 | 0.499 | 0.436 | 0.181 | 0.193 | 3.9 |
-| **Graph (linking + PPR, α = 0.9)** | **0.926** | **0.950** | **0.895** | **0.845** | **0.717** | 1.2 |
+| Graph (linking + PPR, α = 0.9) | 0.926 | 0.950 | 0.895 | 0.845 | 0.717 | 1.2 |
+| **Graph (relation-weighted PPR: member/managed ×4, α = 0.9)** | 0.916 | **0.962** | **0.898** | **0.880** | **0.790** | 1.2 |
+| Cascade (weighted graph → BM25 fallback) | 0.916 | 0.962 | 0.898 | 0.880 | 0.790 | 1.2 |
 | Hybrid RRF (BM25 + LSA) | 0.726 | 0.648 | 0.578 | 0.313 | 0.267 | 4.3 |
 | Hybrid RRF (BM25 + Graph) | 0.911 | 0.919 | 0.866 | 0.754 | 0.553 | 1.6 |
 | Hybrid RRF (BM25 + LSA + Graph) | 0.851 | 0.860 | 0.763 | 0.634 | 0.470 | 5.7 |
 
 *AllEvidence@10*: every gold entity is in the top 10. *Hidden-entity recall*:
 recall on gold entities not named in the question (about 20% of all gold
-entities), which can only be reached through relations. Neural dense retrieval
+entities), which can only be reached through relations. Relation weights were
+chosen on the dev half from a 48-point grid (`retrieval_relation_weight_tuning_dev.csv`);
+against unweighted PPR they add +3.6 points AllEvidence@10 (95% CI 2.3–4.9) but
+only +0.003 NDCG@10, and slightly lower MRR (0.916 vs 0.926). The cascade equals
+the weighted graph because the linker finds an entity in every benchmark
+question, so its BM25 fallback never fires. Neural dense retrieval
 is available as an optional notebook cell but was not run, so no number is reported.
 
 **Chatbot** (graph-only mode, `python src/run_benchmark.py`):
@@ -227,7 +237,7 @@ not been published on Kaggle yet, so there is no public Kaggle link.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests                       # 30 tests
+python -m pytest tests                       # 32 tests
 python scripts/build_notebook.py --execute   # regenerate and run the notebook
 QUICK_RUN=1 python scripts/build_notebook.py --execute --output /tmp/quick.ipynb
 python src/run_benchmark.py                  # chatbot benchmark

@@ -165,6 +165,31 @@ def test_graph_retriever_reaches_two_hop_company():
     assert x[g.index["Genre_K-pop"]] == 0  # attribute hubs do not propagate
 
 
+def test_relation_weights_shift_mass_to_company():
+    nodes, edges = toy()
+    nodes, edges, _ = D.resolve_entities(nodes, edges)
+    G = D.build_graph(nodes, D.clean_edges(nodes, edges))
+    plain = R.GraphRetriever(G, alpha=0.9)
+    typed = R.GraphRetriever(G, alpha=0.9, relation_weights={"MEMBER_OF": 4, "MANAGED_BY": 4})
+    c = plain.index["Company_HYBE"]
+    x0, x1 = plain.ppr(["Jimin"]), typed.ppr(["Jimin"])
+    assert x1.sum() == pytest.approx(1.0, abs=1e-6)
+    assert x1[c] >= x0[c]
+
+
+def test_cascade_keeps_primary_order_and_fills_from_fallback():
+    class Fixed(R.Retriever):
+        def __init__(self, out, name):
+            self.out, self.name, self.ids = out, name, ["a", "b", "c", "d"]
+
+        def search(self, query, k=10):
+            return self.out[:k]
+
+    cas = R.CascadeRetriever(Fixed(["b"], "p"), Fixed(["b", "a", "d"], "f"))
+    assert cas.search("q", 3) == ["b", "a", "d"]
+    assert R.CascadeRetriever(Fixed(["c", "b", "a"], "p"), Fixed(["d"], "f")).search("q", 2) == ["c", "b"]
+
+
 def test_rrf_combines_rankings():
     docs = {"a": "alpha", "b": "beta", "c": "alpha beta"}
     r1, r2 = R.BM25Retriever(docs, name="r1"), R.TfidfRetriever(docs, analyzer="word", ngram_range=(1, 1), name="r2")

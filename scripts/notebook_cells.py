@@ -643,13 +643,44 @@ tune.to_csv(MET / "retrieval_alpha_tuning_dev.csv")
 """)
 
 md(r"""
+**Relation-aware PPR.** Error analysis of the first version (Section 16.4)
+showed that the most common miss is a company two hops away behind a group
+with many songs: the random walk spends its mass on `SINGS` / `RELEASED`
+edges. We therefore let membership (`MEMBER_OF`, `SUBUNIT_OF`) and management
+(`MANAGED_BY`) edges carry a higher weight and tune the two weights and α on
+**dev only**, with the same criterion (NDCG@10).
+""")
+
+code(r"""
+import itertools
+grid = list(itertools.product([1, 2, 4, 8], [1, 2, 4, 8], [0.85, 0.9, 0.95]))
+if QUICK_RUN:
+    grid = [(1, 1, 0.9), (4, 4, 0.9)]
+wtune = []
+for w_mem, w_mgr, a in grid:
+    g = R.GraphRetriever(G_full, alpha=a, relation_weights={"MEMBER_OF": w_mem, "SUBUNIT_OF": w_mem, "MANAGED_BY": w_mgr})
+    res = R.evaluate([g], dev_q, mapping)
+    wtune.append({"w_member": w_mem, "w_managed": w_mgr, "alpha": a,
+                  **res[["NDCG@10", "AllEvidence@10", "hidden_recall@10"]].mean()})
+wtune = pd.DataFrame(wtune).sort_values("NDCG@10", ascending=False)
+best_w = wtune.iloc[0]
+display(wtune.head(8))
+print(f"Selected on dev: MEMBER_OF/SUBUNIT_OF x{best_w.w_member:g}, MANAGED_BY x{best_w.w_managed:g}, alpha {best_w.alpha}")
+wtune.to_csv(MET / "retrieval_relation_weight_tuning_dev.csv", index=False)
+""")
+
+md(r"""
 ### 16.2 Held-out results
 """)
 
 code(r"""
 graph = R.GraphRetriever(G_full, alpha=best_alpha)
 original_rag = ORIG.OriginalGraphRAGRetriever(DATA_DIR, nodes.keys(), mapping)
-retrievers = [original_rag, bm25_plain, bm25, char, lsa, graph,
+typed = R.GraphRetriever(G_full, alpha=float(best_w.alpha), name="Graph (relation-weighted PPR)",
+                         relation_weights={"MEMBER_OF": best_w.w_member, "SUBUNIT_OF": best_w.w_member,
+                                           "MANAGED_BY": best_w.w_managed})
+cascade = R.CascadeRetriever(typed, bm25, name="Cascade (weighted graph -> BM25 fallback)")
+retrievers = [original_rag, bm25_plain, bm25, char, lsa, graph, typed, cascade,
               R.RRFRetriever([bm25, lsa], name="Hybrid RRF (BM25 + LSA)"),
               R.RRFRetriever([bm25, graph], name="Hybrid RRF (BM25 + Graph)"),
               R.RRFRetriever([bm25, lsa, graph], name="Hybrid RRF (BM25 + LSA + Graph)")]
@@ -679,7 +710,7 @@ for yi, n in zip(y, order):
 axes[0].set_yticks(y, order); axes[0].set_xlim(0, 1.1); axes[0].grid(axis="y", visible=False)
 axes[0].set_title("Held-out retrieval quality"); axes[0].legend(loc="lower right")
 ks = [1, 3, 5, 10]
-show = [original_rag.name, "BM25 (+relations)", "Dense LSA-256", "Graph (linking + PPR)"]
+show = [original_rag.name, "BM25 (+relations)", "Graph (linking + PPR)", "Graph (relation-weighted PPR)"]
 for i, rname in enumerate(show):
     axes[1].plot(ks, [summary.loc[rname, f"Recall@{k}"] for k in ks], marker="o", lw=2, ms=6, color=V.SLOTS[i],
                  label=rname)
@@ -694,14 +725,14 @@ md(r"""
 
 code(r"""
 held = results[results["split"] == "held_out"]
-focus = [original_rag.name, "BM25 (+relations)", "Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"]
+focus = [original_rag.name, "BM25 (+relations)", "Graph (linking + PPR)", "Graph (relation-weighted PPR)", "Hybrid RRF (BM25 + LSA + Graph)"]
 by_hops = held[held.retriever.isin(focus)].pivot_table(index="hops", columns="retriever", values="AllEvidence@10")[focus]
 by_cat = held[held.retriever.isin(focus)].pivot_table(index="category", columns="retriever", values="AllEvidence@10")[focus]
 print("AllEvidence@10 by number of hops (held-out)"); display(by_hops)
 print("AllEvidence@10 by question category (held-out)"); display(by_cat)
 
 tests = []
-for a, b in [("Graph (linking + PPR)", original_rag.name), ("Graph (linking + PPR)", "BM25 (+relations)"), ("Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"),
+for a, b in [("Graph (relation-weighted PPR)", "Graph (linking + PPR)"), ("Cascade (weighted graph -> BM25 fallback)", "Graph (relation-weighted PPR)"), ("Graph (linking + PPR)", original_rag.name), ("Graph (linking + PPR)", "BM25 (+relations)"), ("Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"),
              ("BM25 (+relations)", "BM25 (name+infobox)")]:
     for m in ("NDCG@10", "AllEvidence@10"):
         tests.append({"A": a, "B": b, "metric": m, **R.bootstrap_ci(results, m, a, b, n=1000 if QUICK_RUN else 2000)})
@@ -766,9 +797,10 @@ for a, b in [("Jimin", "Company_HYBE"), ("Jungkook", "Jimin"), ("Taeyeon", "Comp
 """)
 
 code(r"""
-# Optional: neural dense retrieval. Off by default because it downloads a model
-# (needs internet on Kaggle). Numbers from this cell are not part of the report.
-RUN_NEURAL_DENSE = False
+# Optional: neural dense retrieval with the embedding model the original
+# chatbot uses. Off by default because it downloads the model (needs internet,
+# e.g. on Kaggle). Enable with RUN_NEURAL_DENSE=1.
+RUN_NEURAL_DENSE = os.environ.get("RUN_NEURAL_DENSE", "0") == "1"
 if RUN_NEURAL_DENSE:
     from sentence_transformers import SentenceTransformer
 
@@ -781,11 +813,16 @@ if RUN_NEURAL_DENSE:
         def scores(self, query):
             return self.emb @ self.model.encode([query], normalize_embeddings=True)[0]
 
+    t = time.perf_counter()
     neural = NeuralRetriever(docs_rel)
-    extra = R.evaluate([neural, R.RRFRetriever([neural, graph], name="Hybrid RRF (Neural + Graph)")], qs, mapping)
-    display(R.summarize(extra, "held_out")[cols])
+    print(f"Encoded {len(docs_rel):,} entities in {time.perf_counter() - t:.0f} s")
+    extra = R.evaluate([neural, R.RRFRetriever([neural, typed], name="Hybrid RRF (Neural + weighted graph)"),
+                        R.CascadeRetriever(typed, neural, name="Cascade (weighted graph -> Neural)")], qs, mapping)
+    neural_summary = R.summarize(extra, "held_out")[cols]
+    display(neural_summary)
+    neural_summary.to_csv(MET / "retrieval_neural_heldout.csv")
 else:
-    print("Skipped (set RUN_NEURAL_DENSE = True to run).")
+    print("Skipped (set the environment variable RUN_NEURAL_DENSE=1 to run).")
 """)
 
 code(r"""
@@ -828,13 +865,13 @@ rows = [
     ("Communities", f"{ocm['total_communities']:,} (isolates counted), Q {ocm['modularity']:.3f}, 1 run",
      f"{int(lcc_louvain['communities'])} on LCC, Q {lcc_louvain['modularity']:.3f}, ARI vs companies {align.loc['louvain', 'ARI']:.2f}"),
     ("Retrieval NDCG@10 (held-out)", f"{summary.loc[original_rag.name, 'NDCG@10']:.3f} original GraphRAG",
-     f"{summary.loc['Graph (linking + PPR)', 'NDCG@10']:.3f} graph linking + PPR"),
+     f"{summary.loc[typed.name, 'NDCG@10']:.3f} relation-weighted graph PPR"),
     ("Retrieval AllEvidence@10", f"{summary.loc[original_rag.name, 'AllEvidence@10']:.3f}",
-     f"{summary.loc['Graph (linking + PPR)', 'AllEvidence@10']:.3f}"),
+     f"{summary.loc[typed.name, 'AllEvidence@10']:.3f}"),
     ("Hidden-entity recall@10", f"{summary.loc[original_rag.name, 'hidden_recall@10']:.3f}",
-     f"{summary.loc['Graph (linking + PPR)', 'hidden_recall@10']:.3f}"),
+     f"{summary.loc[typed.name, 'hidden_recall@10']:.3f}"),
     ("Retrieval latency (median ms)", f"{summary.loc[original_rag.name, 'latency_ms_median']:.1f}",
-     f"{summary.loc['Graph (linking + PPR)', 'latency_ms_median']:.1f}"),
+     f"{summary.loc[typed.name, 'latency_ms_median']:.1f}"),
 ]
 versus = pd.DataFrame(rows, columns=["", "original code (2025)", "upgrade (2026)"]).set_index("")
 display(versus)
@@ -927,6 +964,17 @@ connected entity graph (Q 0.621 → 0.788). Table in Section 16.6.
   "which group shares a company with X" questions whose gold answer is one of
   many valid labelmates; 106 are reachable entities ranked below 10, mostly a
   company two hops away behind a group with many songs.
+* Acting on that error analysis, giving `MEMBER_OF`/`SUBUNIT_OF` and
+  `MANAGED_BY` edges 4× weight (chosen on dev from a 48-point grid) raises
+  held-out AllEvidence@10 from 84.5% to 88.0% (+3.6 points, 95% CI 2.3–4.9),
+  hidden-entity recall from 0.717 to 0.790 and 3-hop AllEvidence@10 from
+  0.746 to 0.858. NDCG@10 moves only slightly (0.895 → 0.898, CI +0.001 to
+  +0.006) because the first-ranked entity rarely changes. Failures drop from
+  174 to 134.
+* A graph-first cascade with BM25 as fallback gives *identical* numbers to
+  the weighted graph alone: the entity linker finds at least one entity in
+  every benchmark question, so the fallback never fires. It is kept as a
+  safety net for questions that name nothing in the graph, not as a gain.
 """)
 
 md(r"""

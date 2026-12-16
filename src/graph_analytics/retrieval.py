@@ -204,15 +204,27 @@ class GraphRetriever(Retriever):
     propagation graph because they connect unrelated artists."""
 
     def __init__(self, G: nx.Graph, alpha: float = 0.5, name: str = "Graph (linking + PPR)",
-                 max_iter: int = 30):
+                 max_iter: int = 30, relation_weights: Optional[Dict[str, float]] = None):
+        """relation_weights: optional weight per relation type (default 1). An
+        edge carrying several relations takes the largest weight. Higher
+        weights make the random walk prefer those relations."""
         self.name = name
         self.alpha = alpha
         self.max_iter = max_iter
+        self.relation_weights = dict(relation_weights or {})
         self.ids = list(G)
         self.index = {n: i for i, n in enumerate(self.ids)}
         self.linker = EntityLinker(G)
         prop = [n for n in self.ids if G.nodes[n].get("label") not in ATTRIBUTE_TYPES]
-        A = nx.to_scipy_sparse_array(G, nodelist=self.ids, weight=None, format="csr").astype(np.float64)
+        if self.relation_weights:
+            W = nx.Graph()
+            W.add_nodes_from(self.ids)
+            for u, v, d in G.edges(data=True):
+                rels = d.get("relations") or {None}
+                W.add_edge(u, v, w=max(self.relation_weights.get(r, 1.0) for r in rels))
+            A = nx.to_scipy_sparse_array(W, nodelist=self.ids, weight="w", format="csr").astype(np.float64)
+        else:
+            A = nx.to_scipy_sparse_array(G, nodelist=self.ids, weight=None, format="csr").astype(np.float64)
         mask = np.zeros(len(self.ids)); mask[[self.index[n] for n in prop]] = 1
         A = sp.diags(mask) @ A @ sp.diags(mask)
         deg = np.asarray(A.sum(axis=1)).ravel()
@@ -237,6 +249,30 @@ class GraphRetriever(Retriever):
         s = self.ppr(seeds)
         s[[self.index[n] for n in seeds]] += 1.0  # linked entities first
         return s
+
+
+class CascadeRetriever(Retriever):
+    """Graph first, text as a fallback: take the primary ranking, then fill the
+    remaining slots with the fallback ranking. Unlike RRF, the fallback can
+    never push a primary result down."""
+
+    def __init__(self, primary: Retriever, fallback: Retriever, name: Optional[str] = None):
+        self.primary, self.fallback = primary, fallback
+        self.ids = primary.ids
+        self.name = name or f"Cascade ({primary.name} -> {fallback.name})"
+
+    def search(self, query: str, k: int = 10) -> List[str]:
+        out = self.primary.search(query, k)
+        if len(out) < k:
+            for n in self.fallback.search(query, k):
+                if n not in out:
+                    out.append(n)
+                if len(out) >= k:
+                    break
+        return out
+
+    def scores(self, query: str) -> np.ndarray:
+        raise NotImplementedError
 
 
 class RRFRetriever(Retriever):

@@ -2,7 +2,7 @@
 PageRank #1,Occupation_Diễn viên (full graph),JYP Entertainment (entity graph)
 Small-world test,"sigma 42.6 vs formulas, full graph","sigma 8.4 vs degree-preserving null, artist network"
 Communities,"1,829 (isolates counted), Q 0.621, 1 run","28 on LCC, Q 0.788, ARI vs companies 0.54"
-Retrieval NDCG@10 (held-out),0.782 original GraphRAG,0.895 graph linking + PPR
-Retrieval AllEvidence@10,0.531,0.845
-Hidden-entity recall@10,0.187,0.717
-Retrieval latency (median ms),9.9,1.2
+Retrieval NDCG@10 (held-out),0.782 original GraphRAG,0.898 relation-weighted graph PPR
+Retrieval AllEvidence@10,0.531,0.880
+Hidden-entity recall@10,0.187,0.790
+Retrieval latency (median ms),9.8,1.2

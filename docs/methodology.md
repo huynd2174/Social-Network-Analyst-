@@ -92,12 +92,20 @@ thuộc công ty Avex Trax."*
   case-sensitive; aliases shorter than 2 are ignored), then personalized
   PageRank from the linked seeds on the full graph with attribute nodes
   masked out of propagation; linked seeds get +1 so they rank first.
+* Relation-weighted graph: same, but each edge's transition weight is the
+  largest weight among its relations; `MEMBER_OF`/`SUBUNIT_OF` and
+  `MANAGED_BY` get w ≥ 1, all other relations 1. Motivated by the error
+  analysis of the unweighted version (companies behind groups with many songs).
+* Cascade: the weighted graph ranking first; BM25 fills slots only when the
+  graph returns fewer than K entities (no linked seed).
 * RRF: Σ 1 / (60 + rank), top 100 of each retriever.
 
 **Protocol.** md5(id) mod 2 split (same as `src/run_benchmark.py`): dev 1,078,
 held-out 1,121. Only the PPR damping α was tuned, on dev, by NDCG@10 over
-{0.3, 0.5, 0.7, 0.85, 0.9, 0.95} → 0.9. RRF k = 60 is the literature default,
-not tuned.
+{0.3, 0.5, 0.7, 0.85, 0.9, 0.95} → 0.9. For the relation-weighted graph,
+(w_member, w_managed, α) were tuned on dev by the same criterion over
+{1, 2, 4, 8}² × {0.85, 0.9, 0.95} → (4, 4, 0.9); the held-out half was only
+evaluated after this choice. RRF k = 60 is the literature default, not tuned.
 
 **Metrics.** MRR; Recall@K, Precision@K, NDCG@K (binary gains) for K = 1, 3, 5,
 10; AllEvidence@K = 1 if all gold entities are in the top K; hidden recall@10

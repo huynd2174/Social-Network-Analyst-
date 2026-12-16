@@ -1,4 +1,8 @@
 A,B,metric,mean_diff,ci_low,ci_high,n
+Graph (relation-weighted PPR),Graph (linking + PPR),NDCG@10,0.0034131578391037925,0.0007949291469321751,0.005869210245562923,1121
+Graph (relation-weighted PPR),Graph (linking + PPR),AllEvidence@10,0.03568242640499554,0.0231935771632471,0.04906333630686887,1121
+Cascade (weighted graph -> BM25 fallback),Graph (relation-weighted PPR),NDCG@10,0.0,0.0,0.0,1121
+Cascade (weighted graph -> BM25 fallback),Graph (relation-weighted PPR),AllEvidence@10,0.0,0.0,0.0,1121
 Graph (linking + PPR),"Original GraphRAG (2025, keyword mode)",NDCG@10,0.11300675557562986,0.10089153195609155,0.12465253150001769,1121
 Graph (linking + PPR),"Original GraphRAG (2025, keyword mode)",AllEvidence@10,0.31400535236396077,0.2863514719000892,0.3434433541480821,1121
 Graph (linking + PPR),BM25 (+relations),NDCG@10,0.1462544645788831,0.13577686816800147,0.15653983246714848,1121

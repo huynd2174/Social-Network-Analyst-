@@ -18,6 +18,9 @@ personalized PageRank) improves on the original chatbot retriever (NDCG@10
 0.782, full evidence 53.1%): it reaches NDCG@10 0.895 and retrieves the full evidence
 chain for 84.5% of questions, vs 0.749 and 59.4% for BM25. The advantage comes
 from entities that the question does not name (recall 0.717 vs 0.330).
+Weighting membership and management edges 4× (tuned on dev) raises full
+evidence to 88.0% (+3.6 points, 95% CI 2.3–4.9) and 3-hop evidence from 74.6%
+to 85.8%; NDCG@10 barely moves (0.898).
 Equal-weight hybrid fusion lowers quality.
 
 **Chatbot.** Fixing name matching and adding a graph fact checker raised
