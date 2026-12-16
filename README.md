@@ -1,153 +1,252 @@
-# 🎵 Social Network Analyst - K-pop Network Analysis
+# Social Network Analytics, Community Detection and Knowledge Graph-based Retrieval
 
-Dự án phân tích mạng lưới nghệ sĩ/nhóm nhạc K-pop từ Wikipedia tiếng Việt, bao gồm:
-- Thu thập dữ liệu từ Wikipedia
-- Nhận dạng thực thể (NER) - Rule-based và ML-based
-- Trích xuất quan hệ giữa các thực thể
-- Phân tích mạng xã hội (Small World, PageRank, Community Detection)
-- Lưu trữ vào Neo4j
+A knowledge graph of the K-pop industry (artists, groups, companies, songs,
+albums) extracted from Vietnamese Wikipedia, analysed as a social network and
+used as the retrieval layer of a question-answering chatbot.
 
-## 📁 Cấu trúc thư mục
+**Original project:** Oct–Dec 2025 (university course project).
+**Upgrade:** Dec 2026: offline graph analytics, community detection, retrieval
+evaluation, data-quality fixes, tests and a Kaggle-ready notebook. See
+[CHANGELOG.md](CHANGELOG.md).
+
+## Executive summary
+
+* Built a 4,735-node / 6,107-edge knowledge graph from Vietnamese Wikipedia
+  (BFS crawl, rule-based NER, relation extraction). An audit found 1,920
+  isolated nodes, 68 schema-violating edges and 113 duplicate entities, which
+  the new cleaning step resolves or reports.
+* Network analysis on the cleaned graph: Louvain finds 28 communities
+  (modularity 0.788, stable across 10 seeds) that correspond to agency
+  ecosystems (SM, JYP, YG, HYBE, Cube); they agree with management companies
+  far above chance (ARI 0.54 vs 0.01 for shuffled labels). The artist
+  collaboration network is a small world even against a degree-preserving
+  null model (σ = 8.4).
+* Retrieval benchmark on 2,199 questions (1,121 held out): graph retrieval
+  (entity linking + personalized PageRank) reaches **NDCG@10 0.895** and
+  retrieves the complete evidence chain for **84.5%** of questions, against
+  0.749 / 59.4% for the best BM25 variant. Equal-weight hybrid fusion is worse
+  than graph retrieval alone.
+* Chatbot fixes (name matching, a deterministic fact checker): graph-only
+  benchmark accuracy **72.1% → 97.7%** (held-out half 71.2% → 97.9%).
+
+Everything runs on a CPU without Neo4j, GPUs or API keys.
+
+## Business problem
+
+A GraphRAG chatbot is only as good as (1) the graph it reads and (2) its
+ability to retrieve the right part of that graph. This project asks:
+
+1. How clean is an automatically extracted knowledge graph, and what breaks?
+2. Who are the central actors and which communities exist in the K-pop network?
+3. Does graph-based retrieval beat plain text search for multi-hop questions,
+   and by how much?
+
+## Key findings
+
+| Area | Finding | Evidence |
+|---|---|---|
+| Data quality | 41% of raw nodes have no edge (61% of songs, 59% of albums) | `reports/metrics/data_quality.csv` |
+| Data quality | Rule-based NER created false "artists" (*SBS*, *Soompi*, *SOLO*) that rank in the top 12 by betweenness | notebook §11, §14 |
+| Centrality | Attribute hubs (*actor*, *R&B*) dominate PageRank on the raw graph; on the entity graph the top nodes are BTS, JYP Entertainment, Girls' Generation, T-ara, EXO | `03_pagerank_attribute_hubs.png` |
+| Centrality | Degree, betweenness and PageRank agree (Spearman 0.87–0.93); eigenvector centrality does not (0.30–0.54) | `centrality_spearman.csv` |
+| Small world | Artist network: transitivity 0.517 vs 0.051 (degree-preserving null), path length 3.34 vs 2.78 | `small_world_test.csv` |
+| Communities | Louvain Q = 0.788 ± 0.001 over 10 seeds; label propagation Q = 0.634 with 363 communities | `community_methods.csv` |
+| Retrieval | Graph retrieval NDCG@10 0.895 vs BM25 0.749; +25.1 pts AllEvidence@10 (95% CI 22.0–28.0) | `retrieval_heldout_summary.csv`, `retrieval_bootstrap.csv` |
+| Retrieval | Adding relation sentences to BM25 documents: NDCG@10 0.436 → 0.749 | same |
+
+## Dataset and data source
+
+| File | Content |
+|---|---|
+| `data/merged_kpop_data.json` | Knowledge graph: 4,735 nodes (8 types), 6,107 edges (12 relation types) |
+| `data/kpop_eval_2000_multihop_max3hop.json` | 2,199 generated questions with gold entities, 1–3 hops |
+| `data/korean_artists_graph_bfs.json` | Raw BFS crawl (1,692 nodes) used by the chatbot |
+| `data/enrichment_text_data.json` | Wikipedia article text for 1,260 nodes |
+
+Source: Vietnamese Wikipedia (CC BY-SA 4.0), crawled in Nov 2025. Details in
+[docs/data_dictionary.md](docs/data_dictionary.md).
+
+**Caveat:** the benchmark questions were generated from the same graph with
+templates. Scores measure how well a method reads this graph, not accuracy on
+free-form questions.
+
+## Technology stack
+
+Python (tested on 3.13), NetworkX, pandas, NumPy, SciPy, scikit-learn, Matplotlib,
+Seaborn, Plotly, Jupyter (nbformat / nbclient), pytest, GitHub Actions.
+Original pipeline: requests + BeautifulSoup crawler, rule-based and
+transformer NER, Neo4j, Streamlit chatbot (optional components).
+
+## Project architecture
+
+```mermaid
+flowchart LR
+    A[Vietnamese Wikipedia] -->|BFS crawler| B[Raw graph JSON]
+    B -->|rule-based + ML NER| C[Entities]
+    B -->|relation extraction| D[Relations]
+    C & D -->|merge| E[merged_kpop_data.json]
+    E -->|optional| N[(Neo4j)]
+    E --> F[graph_analytics.data<br/>quality checks, entity resolution, cleaning]
+    F --> G[analysis<br/>centrality, small world, communities]
+    F --> H[retrieval<br/>BM25, TF-IDF, LSA, graph PPR, RRF]
+    G & H --> I[notebooks/00_complete_analysis.ipynb<br/>reports/figures, reports/metrics]
+    E --> J[Chatbot<br/>fact checker + GraphRAG]
+```
+
+## Methodology
+
+1. **Quality and cleaning.** Schema validation against 20 allowed
+   (type, relation, type) triples; conservative entity resolution; removal of
+   self-loops, duplicates and schema violations.
+2. **Three graph views.** Full KG; entity graph (no genre / occupation /
+   instrument hubs); artist collaboration projection.
+3. **Network analysis.** Five centrality measures, degree distribution,
+   assortativity, small-world test against Erdős–Rényi and degree-preserving
+   nulls, three community detection methods with stability and resolution
+   checks, participation coefficient, alignment with management companies.
+4. **Retrieval evaluation.** Hash-based dev / held-out split (same as the
+   chatbot benchmark); PPR damping chosen on dev; all reported metrics on
+   held-out; paired bootstrap confidence intervals; error analysis.
+
+Full details: [docs/methodology.md](docs/methodology.md).
+
+## Visualization gallery
+
+| | |
+|---|---|
+| ![Communities](reports/figures/07_network_communities.png) | ![Retrieval](reports/figures/09_retrieval_comparison.png) |
+| Louvain communities of the entity graph (size = PageRank) | Held-out retrieval quality |
+| ![PageRank](reports/figures/03_pagerank_attribute_hubs.png) | ![Centrality](reports/figures/04_centrality_ranks.png) |
+| Attribute hubs distort PageRank | Agreement between centrality measures |
+
+More in [reports/figures](reports/figures). An interactive view of the largest
+community is saved to `reports/interactive/largest_community.html`.
+
+## Model performance
+
+**Retrieval** (held-out, 1,121 questions, 4,622 candidate entities; latency =
+median per query on a 4-core x86 CPU):
+
+| Retriever | MRR | Recall@10 | NDCG@10 | AllEvidence@10 | Hidden-entity recall@10 | Latency (ms) |
+|---|---|---|---|---|---|---|
+| BM25 (name + infobox) | 0.528 | 0.576 | 0.436 | 0.298 | 0.085 | 0.10 |
+| BM25 (+ relation sentences) | 0.829 | 0.844 | 0.749 | 0.594 | 0.330 | 0.11 |
+| TF-IDF char 3–5 | 0.713 | 0.753 | 0.630 | 0.466 | 0.228 | 2.4 |
+| Dense LSA-256 | 0.577 | 0.499 | 0.436 | 0.181 | 0.193 | 3.9 |
+| **Graph (linking + PPR, α = 0.9)** | **0.926** | **0.950** | **0.895** | **0.845** | **0.717** | 1.2 |
+| Hybrid RRF (BM25 + LSA) | 0.726 | 0.648 | 0.578 | 0.313 | 0.267 | 4.3 |
+| Hybrid RRF (BM25 + Graph) | 0.911 | 0.919 | 0.866 | 0.754 | 0.553 | 1.6 |
+| Hybrid RRF (BM25 + LSA + Graph) | 0.851 | 0.860 | 0.763 | 0.634 | 0.470 | 5.7 |
+
+*AllEvidence@10*: every gold entity is in the top 10. *Hidden-entity recall*:
+recall on gold entities not named in the question (about 20% of all gold
+entities), which can only be reached through relations. Neural dense retrieval
+is available as an optional notebook cell but was not run, so no number is reported.
+
+**Chatbot** (graph-only mode, `python src/run_benchmark.py`):
+
+| | Before | After |
+|---|---|---|
+| All 2,199 questions | 72.1% | **97.7%** |
+| Held-out half (1,121) | 71.2% | **97.9%** |
+| Labelmates (multiple choice) | 40.3% | 97.3% |
+| Mean response time | 74 ms | 1.1 ms |
+
+Fixes: whole-word member matching (*Jin* no longer matches *Ahn Yu-jin*),
+routing of "same company" questions, and a deterministic fact checker based on
+set operations over graph neighbours. 28 of the 50 remaining errors come from
+benchmark labels that state memberships the graph does not support.
+
+## Recommendations
+
+1. Gate rule-based NER entities (require a Wikipedia page or confidence > 0.8)
+   before they enter the graph.
+2. Link or remove the 1,920 isolated nodes; the chatbot cannot answer
+   anything about them.
+3. Use graph retrieval as the first stage of GraphRAG; use text search only as
+   a fallback when entity linking finds nothing, not as an equal-weight fusion.
+4. Index relation sentences for any text retriever.
+
+## Repository structure
 
 ```
-Social-network-analyst/
-├── data/                    # Dữ liệu JSON
-│   ├── korean_artists_graph_bfs.json      # Graph từ BFS crawl
-│   ├── kpop_ner_result.json               # Entities (rule-based)
-│   ├── kpop_ner_ml_result.json            # Entities (ML-based)
-│   ├── kpop_relationships_result.json     # Relationships
-│   ├── merged_kpop_data.json              # Dữ liệu đã merge
-│   └── ...
-│
-├── src/                     # Source code Python
-│   ├── korean_music_bfs.py               # Crawler Wikipedia BFS
-│   ├── run_ner.py                         # NER chính
-│   ├── run_relationship_extraction.py   # Trích xuất quan hệ
-│   ├── ml_ner.py                          # ML-based NER
-│   ├── merge_and_import_neo4j.py         # Merge & import Neo4j
-│   ├── network_analysis_algorithms.py     # Phân tích mạng
-│   └── ...
-│
-├── notebooks/               # Jupyter Notebooks
-│   └── network_analysis.ipynb             # Phân tích mạng (Small World, PageRank, Community)
-│
-├── docs/                   # Tài liệu hướng dẫn
-│   ├── README.md                          # Hướng dẫn chính (gốc)
-│   ├── BAO_CAO_MANG_LUOI_NGHE_SI_HAN_QUOC.md
-│   ├── HUONG_DAN_HYBRID_NER.md
-│   ├── HUONG_DAN_MERGE_IMPORT.md
-│   └── ...
-│
-├── outputs/                # Kết quả phân tích
-│   ├── community_analysis.png
-│   ├── pagerank_analysis.png
-│   └── small_world_analysis.png
-│
-└── requirements/           # Dependencies
-    ├── requirements_graph_libs.txt
-    └── requirements_ml_ner.txt
+├── README.md, CHANGELOG.md, requirements.txt
+├── data/                        # graph, benchmark and intermediate JSON
+├── notebooks/
+│   ├── 00_complete_analysis.ipynb   # main notebook (Run All, CPU)
+│   ├── network_analysis.ipynb       # original 2025 notebook (kept)
+│   └── run_chatbot_colab.ipynb      # original chatbot demo (kept)
+├── src/
+│   ├── graph_analytics/         # data, analysis, retrieval, plots (new)
+│   ├── chatbot/                 # GraphRAG chatbot + fact checker
+│   ├── run_benchmark.py         # chatbot benchmark
+│   └── *.py                     # crawler, NER, relation extraction, Neo4j import
+├── scripts/                     # notebook builder, Kaggle dataset builder
+├── tests/                       # pytest
+├── reports/                     # figures, metrics, executive summary, audit
+├── docs/                        # methodology, data dictionary, Kaggle guide, interview guide (vi)
+└── .github/workflows/ci.yml
 ```
 
-## 🚀 Hướng dẫn sử dụng
+## How to run on Kaggle
 
-### 1. Cài đặt môi trường
+1. `python scripts/build_kaggle_dataset.py` creates `dist/kaggle_dataset/`
+   with the two data files and the `graph_analytics` package.
+2. Upload that folder as a private Kaggle Dataset and attach it to a new
+   notebook (or import `notebooks/00_complete_analysis.ipynb`).
+3. Run All. CPU is enough; internet is not needed.
+
+Step-by-step: [docs/kaggle_guide.md](docs/kaggle_guide.md). The notebook has
+not been published on Kaggle yet, so there is no public Kaggle link.
+
+## How to run locally
 
 ```bash
-# Cài đặt dependencies cơ bản
-pip install requests beautifulsoup4 pandas matplotlib networkx neo4j
-
-# Hoặc cài từ file requirements
-pip install -r requirements/requirements_graph_libs.txt
-pip install -r requirements/requirements_ml_ner.txt  # Nếu dùng ML-based NER
+pip install -r requirements.txt
+python -m pytest tests                       # 29 tests
+python scripts/build_notebook.py --execute   # regenerate and run the notebook
+QUICK_RUN=1 python scripts/build_notebook.py --execute --output /tmp/quick.ipynb
+python src/run_benchmark.py                  # chatbot benchmark
 ```
 
-### 2. Thu thập dữ liệu
+The original crawling, NER and Neo4j pipeline is documented in
+[docs/README.md](docs/README.md) and the Vietnamese guides in `docs/`.
 
-```bash
-# Crawl Wikipedia và tạo graph
-python src/korean_music_bfs.py \
-  --max-nodes 3000 --top-k 40 --delay 0.2 \
-  --output data/korean_artists_graph_bfs.json
-```
+## Testing status
 
-### 3. Nhận dạng thực thể (NER)
+| Component | Status |
+|---|---|
+| `notebooks/00_complete_analysis.ipynb` | Tested locally with the full dataset (Python 3.13, networkx 3.7), clean kernel, Run All, no errors; also with `QUICK_RUN=1` |
+| `src/graph_analytics`, chatbot fact checker | 29 pytest tests pass locally |
+| Kaggle | Not yet tested on Kaggle |
+| Crawler, NER, Neo4j import | Static validation only (compiles); not re-run |
 
-```bash
-# Rule-based NER
-python src/run_ner.py
+## Limitations
 
-# Kết quả: data/kpop_ner_result.json (rule-based)
-#          data/kpop_ner_ml_result.json (ML-based nếu có)
-```
+* Coverage and errors of Vietnamese Wikipedia and of rule-based extraction.
+* Template-generated benchmark favours graph retrieval and contains some wrong labels.
+* Entity resolution is heuristic; merges are listed for manual review.
+* Clustering of the artist projection is partly an artefact of clique construction.
+* No neural dense retrieval or end-to-end answer evaluation with an LLM.
 
-### 4. Trích xuất quan hệ
+## Future improvements
 
-```bash
-python src/run_relationship_extraction.py
+* Edge-type-aware personalized PageRank, tuned on dev only.
+* Multilingual neural embeddings and weighted fusion on a Kaggle GPU.
+* A small hand-written test set of free-form questions.
+* Temporal network analysis using debut years.
 
-# Kết quả: data/kpop_relationships_result.json
-```
+## References
 
-### 5. Merge và import vào Neo4j
+Blondel et al. (2008) Louvain; Raghavan et al. (2007) label propagation;
+Clauset, Newman & Moore (2004); Watts & Strogatz (1998); Humphries & Gurney
+(2008) small-world-ness; Guimerà & Amaral (2005) participation coefficient;
+Page et al. (1999) PageRank; Robertson & Zaragoza (2009) BM25; Cormack et al.
+(2009) reciprocal rank fusion; Deerwester et al. (1990) LSA; Hagberg et al.
+(2008) NetworkX.
 
-```bash
-python src/merge_and_import_neo4j.py \
-  --neo4j-password YOUR_PASSWORD \
-  --bfs-file data/korean_artists_graph_bfs.json \
-  --ner-file data/kpop_ner_result.json \
-  --relationships-file data/kpop_relationships_result.json \
-  --output-file data/merged_kpop_data.json
-```
+## Author and contributors
 
-### 6. Phân tích mạng xã hội
-
-**Cách 1: Chạy script Python**
-```bash
-python src/network_analysis_algorithms.py
-```
-
-**Cách 2: Chạy Jupyter Notebook (Khuyến nghị)**
-```bash
-jupyter notebook notebooks/network_analysis.ipynb
-```
-
-Notebook bao gồm 3 phân tích chính:
-- ✅ **Small World**: Chứng minh khái niệm thế giới nhỏ (APL, Clustering Coefficient)
-- ✅ **PageRank**: Xếp hạng các node quan trọng nhất
-- ✅ **Community Detection**: Phát hiện cộng đồng trong mạng
-
-## 📊 Kết quả
-
-- **Dữ liệu**: Lưu trong `data/`
-- **Hình ảnh**: Lưu trong `outputs/`
-- **Báo cáo**: Xem trong `docs/`
-
-## 📚 Tài liệu chi tiết
-
-- [Hướng dẫn Hybrid NER](docs/HUONG_DAN_HYBRID_NER.md)
-- [Hướng dẫn Merge & Import Neo4j](docs/HUONG_DAN_MERGE_IMPORT.md)
-- [Hướng dẫn Shortest Path](docs/HUONG_DAN_SHORTEST_PATH.md)
-- [Thư viện đồ thị](docs/THU_VIEN_DO_THI.md)
-
-## 🔧 Yêu cầu hệ thống
-
-- Python 3.9+
-- Neo4j (tùy chọn, để lưu trữ graph)
-- Jupyter Notebook (để chạy notebook phân tích)
-
-## 📝 Ghi chú
-
-- Tất cả các script đã được cập nhật để sử dụng đường dẫn tương đối từ thư mục gốc
-- File dữ liệu được lưu trong `data/`
-- Kết quả phân tích được lưu trong `outputs/`
-
-
-
-
-
-
-
-
-
-
-
+Duc Huy Nguyen ([@huynd2174](https://github.com/huynd2174)), VNU University of
+Engineering and Technology. The Dec 2026 upgrade was developed with AI coding
+assistance (Claude); every reported number was produced by the code in this repository.

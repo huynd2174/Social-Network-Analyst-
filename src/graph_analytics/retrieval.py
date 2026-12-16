@@ -324,3 +324,25 @@ def bootstrap_ci(results: pd.DataFrame, metric: str, a: str, b: str, split: str 
     boots = rng.choice(diff, size=(n, len(diff)), replace=True).mean(axis=1)
     return {"mean_diff": float(diff.mean()), "ci_low": float(np.percentile(boots, 2.5)),
             "ci_high": float(np.percentile(boots, 97.5)), "n": int(len(diff))}
+
+
+# ---------------------------------------------------------------- explanations
+def evidence_path(G: nx.Graph, edges: List[dict], source: str, target: str, max_hops: int = 4,
+                  skip_types: Sequence[str] = ATTRIBUTE_TYPES) -> Dict[str, object]:
+    """Shortest path between two entities with the original directed facts
+    that support each hop, so an answer can cite its evidence. Attribute hubs
+    are skipped ("both are actors" is not a meaningful connection)."""
+    facts = defaultdict(list)
+    for e in edges:
+        facts[frozenset((e["source"], e["target"]))].append((e["source"], e["type"], e["target"]))
+    H = G.subgraph(n for n in G if G.nodes[n].get("label") not in skip_types or n in (source, target))
+    if source not in H or target not in H:
+        return {"found": False, "reason": "entity not in graph", "path": [], "facts": []}
+    try:
+        path = nx.shortest_path(H, source, target)
+    except nx.NetworkXNoPath:
+        return {"found": False, "reason": "no path", "path": [], "facts": []}
+    if len(path) - 1 > max_hops:
+        return {"found": False, "reason": f"shortest path longer than {max_hops} hops", "path": path, "facts": []}
+    hops = [facts[frozenset((a, b))] for a, b in zip(path, path[1:])]
+    return {"found": True, "path": path, "facts": hops}

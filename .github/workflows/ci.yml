@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "upgrade/**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Compile all Python files
+        run: python -m compileall -q src scripts tests
+      - name: Unit tests
+        run: python -m pytest -q tests
+      - name: Run the notebook (quick mode)
+        env:
+          QUICK_RUN: "1"
+        run: python scripts/build_notebook.py --execute --output /tmp/quick.ipynb

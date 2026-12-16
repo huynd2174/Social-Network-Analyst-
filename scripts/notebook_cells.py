@@ -680,6 +680,27 @@ display(diag.head(10))
 diag.to_csv(MET / "retrieval_graph_failures.csv", index=False)
 """)
 
+md(r"""
+### 16.5 Explaining a connection with cited facts
+
+Retrieval finds the entities; a GraphRAG answer should also show *why* they are
+connected. `evidence_path` returns the shortest path between two entities
+(skipping genre / occupation hubs) and the original directed facts for every hop.
+""")
+
+code(r"""
+for a, b in [("Jimin", "Company_HYBE"), ("Jungkook", "Jimin"), ("Taeyeon", "Company_SM Entertainment"),
+             ("BLACKPINK", "BTS")]:
+    a, b = mapping.get(a, a), mapping.get(b, b)
+    ev = R.evidence_path(G_full, edges, a, b, max_hops=4)
+    if not ev["found"]:
+        print(f"{name(a)} -> {name(b)}: {ev['reason']}")
+        continue
+    print(f"{name(a)} -> {name(b)} ({len(ev['path']) - 1} hops)")
+    for hop in ev["facts"]:
+        print("   ", " | ".join(f"{name(s)} -[{r}]-> {name(t)}" for s, r, t in hop))
+""")
+
 code(r"""
 # Optional: neural dense retrieval. Off by default because it downloads a model
 # (needs internet on Kaggle). Numbers from this cell are not part of the report.

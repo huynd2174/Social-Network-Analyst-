@@ -207,3 +207,14 @@ def test_every_benchmark_entity_exists_after_resolution(prepared):
     assert missing == []
     dev = sum(R.is_dev(q["id"]) for q in questions)
     assert (dev, len(questions) - dev) == (1078, 1121)
+
+
+def test_evidence_path_cites_directed_facts():
+    nodes, edges = toy()
+    nodes, edges, _ = D.resolve_entities(nodes, edges)
+    edges = D.clean_edges(nodes, edges)
+    G = D.build_graph(nodes, edges)
+    ev = R.evidence_path(G, edges, "Jimin", "Company_HYBE")
+    assert ev["found"] and ev["path"] == ["Jimin", "BTS", "Company_HYBE"]
+    assert ev["facts"][0] == [("Jimin", "MEMBER_OF", "BTS")]
+    assert not R.evidence_path(G, edges, "Jimin", "nobody")["found"]
