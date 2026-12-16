@@ -1,6 +1,7 @@
 """
 Chạy shortest path cho nhiều cặp node và lưu kết quả ra file.
 """
+import os
 from pathlib import Path
 
 from shortest_path_neo4j import ShortestPathFinder
@@ -43,7 +44,7 @@ def main():
     finder = ShortestPathFinder(
         uri="bolt://127.0.0.1:7687",
         user="neo4j",
-        password="12345678",
+        password=os.environ.get("NEO4J_PASSWORD", ""),
         database="network",
         undirected=True,
     )

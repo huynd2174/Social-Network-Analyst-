@@ -20,6 +20,7 @@ Cấu trúc dữ liệu đầu ra (JSON):
     }
 }
 """
+import os
 import sys
 import io
 import json
@@ -261,7 +262,7 @@ def main():
     parser = argparse.ArgumentParser(description='Thu thập dữ liệu làm giàu từ Wikipedia')
     parser.add_argument('--neo4j-uri', default='bolt://127.0.0.1:7687')
     parser.add_argument('--neo4j-user', default='neo4j')
-    parser.add_argument('--neo4j-pass', default='12345678')
+    parser.add_argument('--neo4j-pass', default=os.environ.get('NEO4J_PASSWORD', ''))
     parser.add_argument('--neo4j-db', default='network')
     parser.add_argument('--output', default='enrichment_text_data.json')
     parser.add_argument('--limit', type=int, default=None)
