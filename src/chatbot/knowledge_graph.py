@@ -6,6 +6,7 @@ It provides graph traversal, entity lookup, and relationship queries.
 """
 
 import json
+import re
 import networkx as nx
 from typing import Dict, List, Tuple, Optional, Set, Any
 from collections import defaultdict
@@ -528,6 +529,39 @@ class KpopKnowledgeGraph:
                     
         return self.graph.subgraph(nodes_to_include).copy()
         
+    def _match_member_name(self, member_name: str, group_name: str) -> Optional[str]:
+        """
+        Map a name from a group's infobox to an Artist node.
+
+        Names must match as whole words. Substring matching is not safe here: it
+        linked "Jin" (BTS) to "Ahn Yu-jin" and "Lia" (ITZY) to unrelated artists.
+        A partial match ("Momo" -> "Hirai Momo") is only accepted when it is unique.
+        """
+        def base(name: str) -> str:
+            return re.sub(r'\s*\([^)]*\)\s*$', '', name).strip().lower()
+
+        wanted = base(member_name)
+        if not wanted:
+            return None
+        artists = self.entity_index.get('Artist', set())
+        if member_name in artists:
+            return member_name
+
+        def linked(node: str) -> bool:
+            return self.graph.has_edge(node, group_name)
+
+        for same in (
+            [n for n in artists if base(n) == wanted],
+            [n for n in artists
+             if re.search(r'(?<![\w-])' + re.escape(wanted) + r'(?![\w-])', base(n))],
+        ):
+            candidates = [n for n in same if linked(n)] or same
+            if len(candidates) == 1:
+                return candidates[0]
+            if candidates and all(base(n) == wanted for n in candidates):
+                return sorted(candidates)[0]
+        return None
+
     def get_group_members(self, group_name: str) -> List[str]:
         """
         Get all members of a K-pop group.
@@ -554,18 +588,9 @@ class KpopKnowledgeGraph:
                     # Try to match with actual entities in graph
                     matched_members = []
                     for member_name in members_list:
-                        # Try exact match first
-                        if member_name in self.graph:
-                            if self.get_entity_type(member_name) == 'Artist':
-                                matched_members.append(member_name)
-                        else:
-                            # Try fuzzy match (remove suffixes like "(ca sĩ)", "(rapper)")
-                            base_name = member_name.split('(')[0].strip()
-                            for node_id in self.graph.nodes():
-                                if base_name.lower() in node_id.lower() or node_id.lower() in base_name.lower():
-                                    if self.get_entity_type(node_id) == 'Artist':
-                                        matched_members.append(node_id)
-                                        break
+                        match = self._match_member_name(member_name, group_name_to_use)
+                        if match and match not in matched_members:
+                            matched_members.append(match)
                     if matched_members:
                         return matched_members
         
