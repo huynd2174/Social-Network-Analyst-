@@ -242,7 +242,7 @@ The original crawling, NER and Neo4j pipeline is documented in
 |---|---|
 | `notebooks/00_complete_analysis.ipynb` | Tested locally with the full dataset (Python 3.13, networkx 3.7), clean kernel, Run All, no errors; also with `QUICK_RUN=1` |
 | `src/graph_analytics`, chatbot fact checker | 30 pytest tests pass locally |
-| Kaggle | Not yet tested on Kaggle |
+| Kaggle | Tested on Kaggle (16 Dec 2026, private notebook, CPU, Python 3.13.18, networkx 3.7, pandas 2.3.3, scikit-learn 1.6.1): repository cloned at `2db4f48`, 30 tests passed, the notebook ran end to end in 332 s with the same headline metrics. The Kaggle Dataset upload path (`docs/kaggle_guide.md`) was only simulated locally. |
 | Crawler, NER, Neo4j import | Static validation only (compiles); not re-run |
 
 ## Limitations

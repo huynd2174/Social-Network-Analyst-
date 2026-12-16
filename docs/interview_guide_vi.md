@@ -141,7 +141,7 @@ Ba "góc nhìn" của cùng dữ liệu:
 - Gộp thực thể theo luật, cần người kiểm tra danh sách gộp.
 - Mạng nghệ sĩ tạo clique theo nhóm nên hệ số phân cụm cao một phần do cách dựng.
 - Chưa chạy embedding nơ-ron và chưa đánh giá câu trả lời cuối cùng của LLM.
-- Notebook mới mô phỏng cấu trúc Kaggle trên máy; chưa chạy thật trên kaggle.com.
+- Đã chạy thật trên Kaggle (CPU, clone repo, 332 giây, kết quả khớp); cách tải dataset lên Kaggle mới chỉ mô phỏng trên máy.
 
 ## 9. Có thể cải tiến gì
 
@@ -282,6 +282,6 @@ câu hỏi. Mọi thứ chạy trên CPU, có test và notebook tái lập."
   điều này nếu được hỏi, và chỉ trình bày những phần bạn đã đọc, chạy lại và
   có thể tự giải thích. Cách tốt nhất: tự chạy notebook, đổi α hoặc seed và
   xem kết quả thay đổi thế nào.
-- Không nói notebook đã chạy trên Kaggle cho đến khi bạn tự chạy nó ở đó.
+- Notebook đã chạy thành công trên Kaggle ở chế độ riêng tư (private) trong tài khoản của bạn; hãy tự mở lại bản đó và xem log trước khi phỏng vấn.
 - Không gọi 97,7% là "độ chính xác thực tế"; đó là độ chính xác trên bộ câu
   hỏi sinh từ chính đồ thị.

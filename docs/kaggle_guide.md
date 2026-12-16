@@ -31,7 +31,8 @@ python scripts/build_kaggle_dataset.py
    `notebooks/00_complete_analysis.ipynb`.
 2. *Add Input* → select the dataset from step 2.
 3. Settings: accelerator **None** (CPU), internet **off** is fine.
-4. *Run All*. Expected runtime on a local 4-core CPU: about 1.5 minutes
+4. *Run All*. Measured runtime: about 1.5 minutes on a local 4-core CPU and
+   about 5.5 minutes on a Kaggle CPU session
    (set `QUICK_RUN=1` as an environment variable, or edit the first code cell,
    for a ~45 s smoke test). Kaggle CPU speed may differ.
 
@@ -40,11 +41,21 @@ Outputs (figures, metrics CSV/JSON, interactive HTML) are written to
 
 ## Testing status
 
-The Kaggle layout was simulated locally (dataset copied to
-`/kaggle/input/<name>/`, notebook run from `/kaggle/working` with no
-repository on the path): Run All finished without errors. The notebook has
-**not** been run on kaggle.com yet. After you run it there, update the
-testing table in the README.
+* **On kaggle.com (16 Dec 2026):** a private notebook with internet on cloned
+  the repository at `2db4f48`, ran `pytest` (30 passed) and executed this
+  notebook with `scripts/build_notebook.py --execute` on the Kaggle CPU image
+  in 332 s; headline metrics matched the local run (some LSA-based hybrid
+  scores differ in the third decimal).
+* **Dataset-upload path:** simulated locally (dataset copied to
+  `/kaggle/input/<name>/`, notebook run from `/kaggle/working` with no
+  repository on the path); not yet repeated on kaggle.com.
+
+Quick alternative without uploading a dataset (internet on):
+
+```python
+!git clone --depth 1 https://github.com/huynd2174/Social-Network-Analyst-.git /kaggle/working/repo
+!cd /kaggle/working/repo && python scripts/build_notebook.py --execute --output /kaggle/working/executed.ipynb
+```
 
 ## Optional: neural dense retrieval
 

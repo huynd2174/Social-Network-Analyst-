@@ -27,7 +27,7 @@ each is based on.
 | Business Understanding | 11/15 | Six research questions, findings tied to evidence, recommendations with limits. The "business" is a knowledge-graph product, not revenue. |
 | Technical Implementation | 13/15 | Tested package, five retrievers plus fusion, dev-only tuning, paired bootstrap, deterministic fact checker (97.7% / 97.9% held-out). |
 | Data Visualization | 13/15 | Nine figures with one palette, annotated values, an interactive Plotly view. |
-| Reproducibility | 9/10 | Run All on CPU in ~1.5 min, seeds, Kaggle path discovery (simulated, not yet run on kaggle.com), CI, pinned versions recorded. |
+| Reproducibility | 9/10 | Run All on CPU (~1.5 min local, ~5.5 min Kaggle), seeds, tested on Kaggle (repository clone), CI, versions recorded. |
 | Documentation | 9/10 | English README with results, methodology, data dictionary, Kaggle guide, changelog, Vietnamese interview guide. |
 | Portfolio Value | 9/10 | Headline numbers are verifiable from committed metrics files. |
 | **Total** | **86/100** | |
