@@ -216,7 +216,7 @@ class GraphRAG:
             'group': [
                 r'\b(BTS|EXO|BLACKPINK|TWICE|NCT|SEVENTEEN|Stray Kids|ITZY|aespa|NewJeans)\b',
                 r'\b(Red Velvet|Girls\' Generation|Super Junior|Big Bang|2NE1|f\(x\))\b',
-                r'\b(ENHYPEN|TXT|LE SSERAFIM|IVE|NMIXX|(G)I-dle|Kep1er)\b',
+                r'\b(ENHYPEN|TXT|LE SSERAFIM|IVE|NMIXX|\(G\)I-dle|Kep1er)\b',
                 r'\b(GOT7|Monsta X|iKON|WINNER|MAMAMOO|GFRIEND|LOONA)\b',
                 r'\b(SHINee|2PM|B.A.P|Block B|VIXX|BTOB|BEAST|Highlight)\b',
             ],
