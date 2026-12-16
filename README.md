@@ -1,5 +1,56 @@
 # 🎵 Social Network Analyst - K-pop Network Analysis
 
+**Kaggle Run All.** With internet enabled and no input attached, the notebook downloads the public source data at commit `8fa6ccf855` into temporary storage and verifies SHA-256. For an offline run, attach the original files under their original names.
+
+## Offline analysis • Do large rosters dominate PageRank?
+
+[Open the notebook](notebooks/00_complete_analysis.ipynb) · [Vietnamese interview guide](docs/interview_guide_vi.md)
+
+### How this extends the original notebook
+
+The [original network analysis](notebooks/network_analysis.ipynb) stays intact. The [companion](notebooks/00_complete_analysis.ipynb) keeps its section order and source JSON.
+
+| Original sections | Companion behavior | Output |
+| --- | --- | --- |
+| 1–3 · Imports, data, graph | Audit raw facts, build the same undirected graph, retain original record indices | `audit.json` |
+| 4 · Small World | Sample distances from 128 sources per largest component and measure clustering against three seeded random graphs | `small_world.csv` |
+| 5 · PageRank | Compare 30 top nodes and summarize scores by entity type | `top30.csv` |
+| 6 · Communities | Keep Louvain on the full graph, show representative nodes | `full_graph.csv`, `full_graph.png` |
+| 7 · Summary | Summarize the three analyses and answer a connection query with evidence pointers | `path_answer.json` |
+| New sections 8–11 | Check how roster weights affect performer rankings and community stability | `performers.csv`, `isolates.csv`, `communities.csv`, `ranking_and_communities.png` |
+
+The complete graph has 3,894 unique links. In the local run its largest component had 1,521 nodes with an estimated mean distance of 3.92 hops. Louvain returned 177 communities including singletons. An occupation was the leading node by PageRank, which motivated the performer-only comparison below. The three random references match the observed component's size and edge count before selecting their largest components. They do not preserve the graph's degree sequence.
+
+Try `ask('Jimin', 'Jungkook')` after section 7. It uses one bounded shortest path and returns both original `MEMBER_OF` facts, with zero-based pointers `#/edges/28` and `#/edges/29` in the input JSON. The retrieval step can supply evidence to a GraphRAG application. The offline response uses a template and requires exact entity IDs. It cannot infer missing links or verify Wikipedia claims independently.
+
+### Performer-only comparison
+
+**Only five of the ten highest-ranked performers stayed in the top ten** when we reduced the influence of large company rosters. For example, X1 moved from 61st to 9th. The underlying links stayed the same. For a graph search demo, review both rankings and check unusually large shifts against the original Wikipedia records.
+
+The snapshot dated 2025-11-01 contains 1,692 nodes and 3,932 relationships. The notebook checks endpoints, discards four duplicate triples, and builds an undirected performer graph from group membership and shared company records. Of 665 artists and groups, 550 have at least one projected link. The remaining 115 stay in the coverage report. The resulting graph has 6,886 distinct ties. These are inferred connections, not evidence of direct collaboration or current contracts.
+
+| Experiment | Communities | Modularity | Adjusted Rand index vs first run |
+| --- | ---: | ---: | ---: |
+| Louvain, seed 42 | 21 | 0.734 | 1.000 |
+| Louvain, seed 43 | 22 | 0.733 | 0.741 |
+| Label propagation, seed 42 | 100 | 0.585 | 0.306 |
+
+The two Louvain runs achieved similar modularity but differed on group membership. Review co-membership across seeds before interpreting a community. The results above come from a local CPU run using NetworkX 3.7 and the [repository snapshot](data/korean_artists_graph_bfs.json) with SHA-256 `283bb570c302a068ce3aa2cadc131d54c823c34547f12948f4fd0d17649571b6`. Versions, seeds and source edits can affect results.
+
+### Run on Kaggle or locally
+
+1. Import `notebooks/00_complete_analysis.ipynb` into Kaggle. Attach `data/korean_artists_graph_bfs.json` as an input with its original filename. If there are several copies, set `INPUT` in the first code cell.
+2. Select **Run All** on CPU. This notebook needs no internet connection, API key, Neo4j instance or helper module. It has been tested locally with the complete snapshot. Kaggle V1 completed on CPU in 31.5 seconds on 16 December 2026, yielding 177 full-graph communities and a mean distance estimate of 3.92 hops.
+3. Inspect `/kaggle/working/outputs/affiliations/` for the audit JSON, performer rankings, isolated titles, community comparison CSVs and a PNG. Locally, the output directory is relative to the notebook's working directory.
+
+To run locally, use Python 3.10+ in an isolated environment from the repository root.
+
+```bash
+python -m pip install 'networkx>=3.2,<4' pandas scipy scikit-learn 'matplotlib>=3.6' jupyterlab
+python -m unittest discover -s tests -p test_affiliations.py -v
+jupyter lab notebooks/00_complete_analysis.ipynb
+```
+
 Dự án phân tích mạng lưới nghệ sĩ/nhóm nhạc K-pop từ Wikipedia tiếng Việt, bao gồm:
 - Thu thập dữ liệu từ Wikipedia
 - Nhận dạng thực thể (NER) - Rule-based và ML-based
