@@ -3,6 +3,17 @@
 All code is in `src/graph_analytics/`; the notebook calls it in order. Seed 42
 everywhere randomness is involved.
 
+## 0. Baseline: the original code (`original.py`)
+
+`network_analysis_algorithms.py` is imported and its `load_graph_data`,
+`build_networkx_graph`, `analyze_small_world`, `analyze_pagerank` and
+`analyze_communities` are called exactly as its `main()` does (stdout
+captured). The chatbot's `GraphRAG.retrieve_context` is wrapped as a retriever:
+semantic search is switched off so it runs offline (keyword mode), its
+returned entities and relationship endpoints form the ranking, and ids are
+mapped from the chatbot graph to the merged graph. Every upgraded result is
+reported next to these baselines.
+
 ## 1. Data quality and cleaning (`data.py`)
 
 * **Schema.** 20 allowed (source type, relation, target type) triples

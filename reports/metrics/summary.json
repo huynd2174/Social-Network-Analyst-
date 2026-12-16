@@ -78,7 +78,7 @@
       "share_in_top10": 0.5950413223140496,
       "NMI_vs_louvain": 1.0,
       "ARI_vs_louvain": 1.0,
-      "runtime_s": 0.16570759900000098
+      "runtime_s": 0.07785605499998383
     },
     {
       "method": "label_propagation",
@@ -91,7 +91,7 @@
       "share_in_top10": 0.25826446280991733,
       "NMI_vs_louvain": 0.6778609466709663,
       "ARI_vs_louvain": 0.23425688628771424,
-      "runtime_s": 0.029806997999997975
+      "runtime_s": 0.03300375799994981
     },
     {
       "method": "greedy_modularity",
@@ -104,7 +104,7 @@
       "share_in_top10": 0.6541322314049587,
       "NMI_vs_louvain": 0.7301282635787625,
       "ARI_vs_louvain": 0.5409885705431414,
-      "runtime_s": 0.5287849320000078
+      "runtime_s": 0.5488552169999821
     }
   ],
   "louvain_stability": {
@@ -146,8 +146,55 @@
       "purity": 0.2222222222222222
     }
   ],
+  "original_baseline": {
+    "small_world": {
+      "total_nodes": 4597,
+      "total_edges": 6043,
+      "num_components": 1803,
+      "largest_component_size": 2765,
+      "largest_component_percentage": 60.147922558190125,
+      "average_path_length": 4.454652559516177,
+      "clustering_coefficient": 0.05533287485181201,
+      "diameter": 11,
+      "random_graph_expected_apl": 5.391516371400532,
+      "random_graph_expected_clustering": 0.0015727463874509909,
+      "average_degree": 4.3486437613019895,
+      "small_world_sigma": 42.58156606736801,
+      "low_apl": true,
+      "high_clustering": true,
+      "six_degrees": true,
+      "is_small_world": true
+    },
+    "pagerank_top5": [
+      "Occupation_Diễn viên",
+      "Genre_R&B",
+      "Genre_Dance-pop",
+      "Genre_Hip hop",
+      "BTS"
+    ],
+    "communities": {
+      "method": "Louvain",
+      "total_communities": 1829,
+      "modularity": 0.6211636944990927
+    }
+  },
   "retrieval_alpha": 0.9,
   "retrieval_heldout": [
+    {
+      "retriever": "Original GraphRAG (2025, keyword mode)",
+      "MRR": 0.876191892159778,
+      "Recall@1": 0.3085786500148677,
+      "Recall@5": 0.7545346416889682,
+      "Recall@10": 0.8150460898007731,
+      "Precision@5": 0.39625334522747546,
+      "NDCG@10": 0.7820650305570298,
+      "AllEvidence@5": 0.4415700267618198,
+      "AllEvidence@10": 0.5307760927743087,
+      "hidden_recall@10": 0.1871559633027523,
+      "latency_ms_median": 9.927590999950553,
+      "latency_ms_p95": 24.51029100006963,
+      "queries": 1121
+    },
     {
       "retriever": "BM25 (name+infobox)",
       "MRR": 0.5282429236934143,
@@ -159,8 +206,8 @@
       "AllEvidence@5": 0.15700267618198038,
       "AllEvidence@10": 0.29794826048171275,
       "hidden_recall@10": 0.0853211009174312,
-      "latency_ms_median": 0.10467100000255414,
-      "latency_ms_p95": 0.14298299998927178,
+      "latency_ms_median": 0.10321099989596405,
+      "latency_ms_p95": 0.13827500015395344,
       "queries": 1121
     },
     {
@@ -174,8 +221,8 @@
       "AllEvidence@5": 0.43800178412132024,
       "AllEvidence@10": 0.5941123996431757,
       "hidden_recall@10": 0.3302752293577982,
-      "latency_ms_median": 0.10742599999957747,
-      "latency_ms_p95": 0.14381500000126834,
+      "latency_ms_median": 0.1067819998752384,
+      "latency_ms_p95": 0.1451769999221142,
       "queries": 1121
     },
     {
@@ -189,8 +236,8 @@
       "AllEvidence@5": 0.3024085637823372,
       "AllEvidence@10": 0.4656556645851918,
       "hidden_recall@10": 0.22844036697247708,
-      "latency_ms_median": 2.4196800000026997,
-      "latency_ms_p95": 2.939505999989933,
+      "latency_ms_median": 2.354581999952643,
+      "latency_ms_p95": 2.8637359998811007,
       "queries": 1121
     },
     {
@@ -204,8 +251,8 @@
       "AllEvidence@5": 0.11150758251561106,
       "AllEvidence@10": 0.18108831400535236,
       "hidden_recall@10": 0.1926605504587156,
-      "latency_ms_median": 3.200311000000511,
-      "latency_ms_p95": 4.101897999987614,
+      "latency_ms_median": 3.144840999993903,
+      "latency_ms_p95": 4.084499999862601,
       "queries": 1121
     },
     {
@@ -219,8 +266,8 @@
       "AllEvidence@5": 0.6904549509366636,
       "AllEvidence@10": 0.8447814451382694,
       "hidden_recall@10": 0.7165137614678899,
-      "latency_ms_median": 1.1999520000074426,
-      "latency_ms_p95": 1.60364600000662,
+      "latency_ms_median": 1.2112710001019877,
+      "latency_ms_p95": 1.5889609999248933,
       "queries": 1121
     },
     {
@@ -234,8 +281,8 @@
       "AllEvidence@5": 0.19446922390722568,
       "AllEvidence@10": 0.31311329170383584,
       "hidden_recall@10": 0.26697247706422017,
-      "latency_ms_median": 4.409890000005134,
-      "latency_ms_p95": 4.92829899999947,
+      "latency_ms_median": 3.4865750001245033,
+      "latency_ms_p95": 4.5145649999085435,
       "queries": 1121
     },
     {
@@ -249,8 +296,8 @@
       "AllEvidence@5": 0.6181980374665478,
       "AllEvidence@10": 0.7537912578055308,
       "hidden_recall@10": 0.5532110091743119,
-      "latency_ms_median": 1.6040999999802352,
-      "latency_ms_p95": 2.0558789999824967,
+      "latency_ms_median": 1.5799279999555438,
+      "latency_ms_p95": 1.9805189999715367,
       "queries": 1121
     },
     {
@@ -264,8 +311,8 @@
       "AllEvidence@5": 0.41570026761819806,
       "AllEvidence@10": 0.6342551293487957,
       "hidden_recall@10": 0.46972477064220186,
-      "latency_ms_median": 5.078694999980371,
-      "latency_ms_p95": 6.309619000006705,
+      "latency_ms_median": 7.276090999994267,
+      "latency_ms_p95": 9.295897999891167,
       "queries": 1121
     }
   ]

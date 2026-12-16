@@ -38,6 +38,7 @@ each is based on.
 |---|---|
 | Substring member matching (Jin → Ahn Yu-jin) | Fixed, test added |
 | Same-company questions routed to "which group" branch | Fixed |
+| `GraphRAG` regex `(G)I-dle` crashed entity extraction | Fixed (escaped parentheses), test added |
 | `merge_and_import_neo4j.py` syntax errors | Fixed (indentation only) |
 | Chatbot import needs torch / neo4j | Fixed (lazy imports) |
 | Neo4j password defaults in code | Replaced by `NEO4J_PASSWORD` |

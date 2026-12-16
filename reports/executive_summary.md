@@ -14,7 +14,8 @@ ecosystems; they match management companies far above chance (ARI 0.54 vs
 0.01). The artist network is a small world against a degree-preserving null (σ = 8.4).
 
 **Retrieval.** On 1,121 held-out questions, graph retrieval (entity linking +
-personalized PageRank) reaches NDCG@10 0.895 and retrieves the full evidence
+personalized PageRank) improves on the original chatbot retriever (NDCG@10
+0.782, full evidence 53.1%): it reaches NDCG@10 0.895 and retrieves the full evidence
 chain for 84.5% of questions, vs 0.749 and 59.4% for BM25. The advantage comes
 from entities that the question does not name (recall 0.717 vs 0.330).
 Equal-weight hybrid fusion lowers quality.

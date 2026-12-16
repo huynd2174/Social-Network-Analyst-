@@ -218,3 +218,15 @@ def test_evidence_path_cites_directed_facts():
     assert ev["found"] and ev["path"] == ["Jimin", "BTS", "Company_HYBE"]
     assert ev["facts"][0] == [("Jimin", "MEMBER_OF", "BTS")]
     assert not R.evidence_path(G, edges, "Jimin", "nobody")["found"]
+
+
+def test_original_graphrag_runs_and_maps_ids(prepared):
+    """The original 2025 retriever runs unchanged (keyword mode) and its ids map to the merged graph."""
+    from graph_analytics import original as O
+    data_dir = D.find_data_dir(ROOT)
+    r = O.OriginalGraphRAGRetriever(data_dir, prepared["nodes"].keys(), prepared["mapping"])
+    top = r.search("Jisung có phải trực thuộc Fantagio qua nhóm NCT Dream không, đúng hay sai?", 10)
+    assert "NCT Dream" in top and "Company_Fantagio" in top
+    assert all(t in prepared["nodes"] for t in top)
+    # (G)I-dle pattern used to crash re.findall with tuple results
+    assert isinstance(r.search("TXT và IVE cùng công ty không?", 5), list)

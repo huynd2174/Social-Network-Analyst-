@@ -28,6 +28,22 @@ Dự án gồm hai giai đoạn:
      hơn tìm kiếm văn bản thông thường hay không;
    - sửa lỗi chatbot, viết test, notebook chạy được trên Kaggle.
 
+### Bản nâng cấp dựa trên code gốc như thế nào
+
+Code gốc **không bị thay thế**. Notebook mới chạy lại nguyên vẹn code năm 2025
+(mục 6b) rồi cải tiến từng kết quả:
+
+| Code gốc | Kết quả gốc | Bản nâng cấp |
+|---|---|---|
+| `network_analysis_algorithms.analyze_pagerank` | Top 1 là "Diễn viên" (node nghề nghiệp) | Bỏ node thuộc tính → JYP Entertainment, BTS… |
+| `analyze_small_world` | σ ≈ 42,6 tính bằng công thức đồ thị ngẫu nhiên | σ = 8,4 so với đồ thị ngẫu nhiên giữ bậc được lấy mẫu thật |
+| `analyze_communities` | 1.829 "cộng đồng" vì đếm cả đỉnh cô lập, Q = 0,621 | 28 cộng đồng trên thành phần liên thông, Q = 0,788, kiểm tra 10 seed |
+| `chatbot/graph_rag.py` `retrieve_context` | NDCG@10 0,782, đủ bằng chứng 53,1% | Giữ ý tưởng "tìm thực thể rồi đi theo cạnh", thay mở rộng cố định 5 hàng xóm bằng Personalized PageRank → 0,895 và 84,5% |
+| `chatbot` (khớp tên, định tuyến) | 72,1% | Sửa lỗi + fact checker → 97,7% |
+
+Ngoài ra đã sửa lỗi trong code gốc: script merge không compile được, regex
+`(G)I-dle` làm crash bước trích xuất thực thể, mật khẩu Neo4j viết cứng.
+
 ## 2. Bài toán
 
 Một chatbot GraphRAG trả lời câu hỏi bằng cách *lấy thông tin từ đồ thị* rồi
@@ -217,8 +233,15 @@ thị. Held-out: 71,2% → 97,9%. Lưu ý: câu hỏi sinh từ chính đồ th�
 PPR có trọng số theo loại cạnh, embedding nơ-ron, bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
 
 **18. Làm sao đảm bảo tái lập?**
-Seed cố định, notebook sinh từ script, 29 test pytest, CI chạy test và notebook
+Seed cố định, notebook sinh từ script, 30 test pytest, CI chạy test và notebook
 ở chế độ nhanh, metrics lưu vào file CSV/JSON trong repo.
+
+**20. Bản nâng cấp khác gì code gốc của bạn?**
+Em chạy lại nguyên code gốc làm baseline rồi sửa từng điểm yếu: PageRank bị
+node thuộc tính chi phối, small world chỉ so với công thức, Louvain đếm cả đỉnh
+cô lập, và bộ truy xuất GraphRAG gốc chỉ mở rộng 5 hàng xóm cố định. Bộ truy
+xuất mới giữ cùng ý tưởng nhưng dùng Personalized PageRank: NDCG@10 từ 0,782
+lên 0,895, khoảng tin cậy 95% của mức tăng là 0,101–0,125.
 
 **19. Bạn có claim nhân quả nào không?**
 Không. Ví dụ cộng đồng trùng công ty là tương quan; Wikipedia vốn liệt kê công ty trong infobox.

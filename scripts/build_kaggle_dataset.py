@@ -2,8 +2,8 @@
 
     python scripts/build_kaggle_dataset.py [--out dist/kaggle_dataset]
 
-The folder holds the two data files the notebook needs and the
-graph_analytics package. Nothing is uploaded; see docs/kaggle_guide.md.
+The folder holds the data files the notebook needs, the graph_analytics
+package and the original modules it runs as the baseline. Nothing is uploaded; see docs/kaggle_guide.md.
 """
 
 import argparse
@@ -11,7 +11,9 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ["merged_kpop_data.json", "kpop_eval_2000_multihop_max3hop.json"]
+FILES = ["merged_kpop_data.json", "kpop_eval_2000_multihop_max3hop.json",
+         # original 2025 inputs, used to run the original code as the baseline
+         "korean_artists_graph_bfs.json", "kpop_ner_result.json", "kpop_relationships_result.json"]
 
 
 def main():
@@ -24,8 +26,10 @@ def main():
     (out / "data").mkdir(parents=True)
     for name in FILES:
         shutil.copy2(ROOT / "data" / name, out / "data" / name)
-    shutil.copytree(ROOT / "src" / "graph_analytics", out / "src" / "graph_analytics",
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    for pkg in ("graph_analytics", "chatbot"):
+        shutil.copytree(ROOT / "src" / pkg, out / "src" / pkg,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copy2(ROOT / "src" / "network_analysis_algorithms.py", out / "src" / "network_analysis_algorithms.py")
     shutil.copy2(ROOT / "notebooks" / "00_complete_analysis.ipynb", out / "00_complete_analysis.ipynb")
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file()) / 1e6
     print(f"Wrote {out} ({size:.1f} MB). Upload it as a Kaggle Dataset.")

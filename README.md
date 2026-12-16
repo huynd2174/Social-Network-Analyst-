@@ -9,6 +9,29 @@ used as the retrieval layer of a question-answering chatbot.
 evaluation, data-quality fixes, tests and a Kaggle-ready notebook. See
 [CHANGELOG.md](CHANGELOG.md).
 
+## Original project and what this upgrade changes
+
+The upgrade keeps the original pipeline and builds on it. The original code is
+run unchanged inside the new notebook (Section 6b) so every new result sits
+next to what the 2025 code produced on the same data.
+
+| Original component (2025) | What it does | What the upgrade does with it |
+|---|---|---|
+| `src/korean_music_bfs.py`, `src/run_ner.py`, `src/run_relationship_extraction.py`, `src/merge_and_import_neo4j.py` | Crawl Vietnamese Wikipedia, extract entities and relations, merge into `merged_kpop_data.json`, import to Neo4j | Kept. Fixed three indentation errors that stopped the merge script from compiling; Neo4j password read from `NEO4J_PASSWORD`. The merged JSON is the input of all new analysis. |
+| `src/network_analysis_algorithms.py`, `notebooks/network_analysis.ipynb` | Small world, PageRank and Louvain on one graph of all node types | Kept and run as the baseline. Each result is revisited: attribute hubs removed before PageRank, small world tested against sampled null models, Louvain run on the connected entity graph and compared with two other methods, seeds and companies. Adds a data-quality audit and entity resolution the original lacked. |
+| `src/chatbot/graph_rag.py` (`GraphRAG.retrieve_context`) | Chatbot retrieval: entity extraction, 1–2 hop subgraph expansion | Kept and evaluated as the baseline retriever. Fixed a regex that crashed entity extraction on some names. The new graph retriever keeps the same idea (link entities, follow edges) and replaces the fixed top-5-neighbour expansion with personalized PageRank. |
+| `src/chatbot/knowledge_graph.py`, `chatbot.py` | Graph access and answer routing | Fixed substring name matching and question routing; added `fact_checker.py`; chatbot imports without torch/neo4j. |
+| `src/chatbot/evaluation*.py`, `data/kpop_eval_2000_multihop_max3hop.json` | Generated benchmark | Reused as is for both the chatbot benchmark and the retrieval evaluation, with a fixed dev / held-out split. |
+
+| Result | Original code | Upgrade |
+|---|---|---|
+| PageRank #1 | *Diễn viên* (occupation) | JYP Entertainment (entity graph) |
+| Small world | σ = 42.6 from random-graph formulas, full graph | σ = 8.4 against a degree-preserving null, artist network |
+| Communities | 1,829 (isolated nodes counted), Q = 0.621, one run | 28 on the connected entity graph, Q = 0.788 ± 0.001 over 10 seeds, ARI 0.54 with companies |
+| Retrieval NDCG@10 (held-out) | 0.782 (original GraphRAG) | 0.895 (graph linking + PPR) |
+| Full evidence in top 10 | 53.1% | 84.5% |
+| Chatbot benchmark accuracy | 72.1% | 97.7% |
+
 ## Executive summary
 
 * Built a 4,735-node / 6,107-edge knowledge graph from Vietnamese Wikipedia
@@ -24,8 +47,8 @@ evaluation, data-quality fixes, tests and a Kaggle-ready notebook. See
 * Retrieval benchmark on 2,199 questions (1,121 held out): graph retrieval
   (entity linking + personalized PageRank) reaches **NDCG@10 0.895** and
   retrieves the complete evidence chain for **84.5%** of questions, against
-  0.749 / 59.4% for the best BM25 variant. Equal-weight hybrid fusion is worse
-  than graph retrieval alone.
+  0.782 / 53.1% for the original chatbot retriever and 0.749 / 59.4% for the
+  best BM25 variant. Equal-weight hybrid fusion is worse than graph retrieval alone.
 * Chatbot fixes (name matching, a deterministic fact checker): graph-only
   benchmark accuracy **72.1% → 97.7%** (held-out half 71.2% → 97.9%).
 
@@ -51,7 +74,7 @@ ability to retrieve the right part of that graph. This project asks:
 | Centrality | Degree, betweenness and PageRank agree (Spearman 0.87–0.93); eigenvector centrality does not (0.30–0.54) | `centrality_spearman.csv` |
 | Small world | Artist network: transitivity 0.517 vs 0.051 (degree-preserving null), path length 3.34 vs 2.78 | `small_world_test.csv` |
 | Communities | Louvain Q = 0.788 ± 0.001 over 10 seeds; label propagation Q = 0.634 with 363 communities | `community_methods.csv` |
-| Retrieval | Graph retrieval NDCG@10 0.895 vs BM25 0.749; +25.1 pts AllEvidence@10 (95% CI 22.0–28.0) | `retrieval_heldout_summary.csv`, `retrieval_bootstrap.csv` |
+| Retrieval | Graph retrieval NDCG@10 0.895 vs 0.782 for the original GraphRAG (+0.113, 95% CI 0.101–0.125) and 0.749 for BM25 | `retrieval_heldout_summary.csv`, `retrieval_bootstrap.csv` |
 | Retrieval | Adding relation sentences to BM25 documents: NDCG@10 0.436 → 0.749 | same |
 
 ## Dataset and data source
@@ -129,6 +152,7 @@ median per query on a 4-core x86 CPU):
 
 | Retriever | MRR | Recall@10 | NDCG@10 | AllEvidence@10 | Hidden-entity recall@10 | Latency (ms) |
 |---|---|---|---|---|---|---|
+| Original GraphRAG (2025, keyword mode) | 0.876 | 0.815 | 0.782 | 0.531 | 0.187 | 10.2 |
 | BM25 (name + infobox) | 0.528 | 0.576 | 0.436 | 0.298 | 0.085 | 0.10 |
 | BM25 (+ relation sentences) | 0.829 | 0.844 | 0.749 | 0.594 | 0.330 | 0.11 |
 | TF-IDF char 3–5 | 0.713 | 0.753 | 0.630 | 0.466 | 0.228 | 2.4 |
@@ -177,7 +201,7 @@ benchmark labels that state memberships the graph does not support.
 │   ├── network_analysis.ipynb       # original 2025 notebook (kept)
 │   └── run_chatbot_colab.ipynb      # original chatbot demo (kept)
 ├── src/
-│   ├── graph_analytics/         # data, analysis, retrieval, plots (new)
+│   ├── graph_analytics/         # data, analysis, retrieval, plots, original-code baseline (new)
 │   ├── chatbot/                 # GraphRAG chatbot + fact checker
 │   ├── run_benchmark.py         # chatbot benchmark
 │   └── *.py                     # crawler, NER, relation extraction, Neo4j import
@@ -203,7 +227,7 @@ not been published on Kaggle yet, so there is no public Kaggle link.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests                       # 29 tests
+python -m pytest tests                       # 30 tests
 python scripts/build_notebook.py --execute   # regenerate and run the notebook
 QUICK_RUN=1 python scripts/build_notebook.py --execute --output /tmp/quick.ipynb
 python src/run_benchmark.py                  # chatbot benchmark
@@ -217,7 +241,7 @@ The original crawling, NER and Neo4j pipeline is documented in
 | Component | Status |
 |---|---|
 | `notebooks/00_complete_analysis.ipynb` | Tested locally with the full dataset (Python 3.13, networkx 3.7), clean kernel, Run All, no errors; also with `QUICK_RUN=1` |
-| `src/graph_analytics`, chatbot fact checker | 29 pytest tests pass locally |
+| `src/graph_analytics`, chatbot fact checker | 30 pytest tests pass locally |
 | Kaggle | Not yet tested on Kaggle |
 | Crawler, NER, Neo4j import | Static validation only (compiles); not re-run |
 

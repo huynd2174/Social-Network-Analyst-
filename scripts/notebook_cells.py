@@ -154,6 +154,54 @@ plt.tight_layout(); V.save(fig, FIG, "01_node_edge_types"); plt.show()
 """)
 
 md(r"""
+## 6b. Baseline: the original 2025 analysis, run unchanged
+
+This upgrade builds on the original code rather than replacing it. Before
+changing anything, we run the original pipeline exactly as
+`src/network_analysis_algorithms.py` (and `notebooks/network_analysis.ipynb`)
+does: `load_graph_data` merges the BFS crawl, the NER entities and the
+extracted relations, `build_networkx_graph` builds one undirected graph, and
+`analyze_small_world`, `analyze_pagerank` and `analyze_communities` produce the
+three results the original project reported.
+
+Every later section starts from one of these results and says what the
+original did, what was wrong or missing, and what changed.
+""")
+
+code(r"""
+from graph_analytics import original as ORIG
+orig = ORIG.run_original_analysis(DATA_DIR)
+osw, opr, ocm = orig["small_world"], orig["pagerank"], orig["communities"]
+baseline = pd.DataFrame([
+    ("Graph (original loader)", f"{osw['total_nodes']:,} nodes, {osw['total_edges']:,} edges"),
+    ("Largest component", f"{osw['largest_component_size']:,} nodes ({osw['largest_component_percentage']:.1f}%)"),
+    ("Average path length (LCC)", f"{osw['average_path_length']:.3f}"),
+    ("Clustering coefficient", f"{osw['clustering_coefficient']:.4f}"),
+    ("Small-world sigma (theoretical random-graph formulas)", f"{osw['small_world_sigma']:.1f}"),
+    ("Small-world verdict", str(osw["is_small_world"])),
+    ("PageRank top 5", ", ".join(n["node"] for n in opr["top_nodes"][:5])),
+    ("Louvain communities / modularity", f"{ocm['total_communities']:,} / {ocm['modularity']:.4f}"),
+], columns=["original result", "value"]).set_index("original result")
+display(baseline)
+print(f"Original pipeline runtime: {orig['runtime_s']:.1f} s")
+baseline.to_csv(MET / "original_baseline.csv")
+""")
+
+md(r"""
+**What the baseline shows.** The original code runs and its numbers reproduce
+the ones saved in `data/network_analysis_results.json` (Dec 2025) closely; small
+differences come from the loader including slightly different files. Three
+issues are visible already and are the starting points of the upgrade:
+
+1. The PageRank top 5 is mostly genres and occupations (Section 11).
+2. The small-world verdict compares with *formulas* for a random graph, not
+   with sampled null models, and on a graph where hub attributes inflate
+   connectivity (Section 12).
+3. Louvain reports ~1,800 "communities" because every isolated node counts as
+   one; 1,800 of the graph's nodes have no edge at all (Sections 7 and 13).
+""")
+
+md(r"""
 ## 7. Data quality assessment
 
 **What:** count dangling edges, self-loops, duplicates, relations that violate
@@ -274,7 +322,9 @@ entity graph. Betweenness is exact (no sampling) because the component is small.
 | PageRank | importance inherited from important neighbours |
 | Eigenvector | being connected to well-connected nodes |
 
-First, the reason for dropping attribute nodes: PageRank on the full KG.
+**Original:** `analyze_pagerank` ranked the full graph, so the top 5 were
+genres and occupations (baseline table above). **Upgrade:** five measures on
+the entity graph, with the original full-graph ranking shown next to it.
 """)
 
 code(r"""
@@ -348,8 +398,10 @@ means high clustering with short paths.
 which inflates clustering. The degree-preserving null keeps the degrees but
 not the cliques, so part of the gap comes from how the projection is built.
 
-The original notebook declared the full graph a small world with C = 0.056 and
-no null model; this section replaces that claim with a tested one.
+**Original:** `analyze_small_world` declared the full graph a small world
+(C = 0.055, σ ≈ 43) by comparing with textbook formulas for a random graph.
+**Upgrade:** the same σ definition, but computed against sampled null models
+and on the artist network, where "small world" has a social meaning.
 """)
 
 code(r"""
@@ -379,6 +431,11 @@ md(r"""
 * **Louvain:** greedy modularity optimisation with multi-level aggregation.
 * **Label propagation:** each node adopts its neighbours' majority label; fast, no objective.
 * **Greedy modularity (Clauset–Newman–Moore):** agglomerative merging.
+
+**Original:** `analyze_communities` ran Louvain once on the full graph,
+isolated nodes included (≈1,800 communities, Q ≈ 0.62). **Upgrade:** the same
+Louvain call on the cleaned entity graph's largest component, compared with two
+other methods, checked across seeds and resolutions, and validated against companies.
 
 We compare modularity Q, coverage, performance, number and size of communities,
 and the agreement with Louvain (NMI, ARI). Then we check Louvain's stability
@@ -531,6 +588,12 @@ only be found by following relations.
 | Dense LSA-256 | TF-IDF → truncated SVD (256 dims), cosine; an offline dense baseline |
 | Graph (linking + PPR) | dictionary entity linking, then personalized PageRank from the linked seeds |
 | Hybrid RRF | reciprocal rank fusion (k = 60) of several retrievers |
+| **Original GraphRAG (2025)** | the chatbot's own `GraphRAG.retrieve_context`, run unchanged in keyword mode: pattern / dictionary entity extraction, 1–2 hop subgraph expansion, relation scoring |
+
+The original retriever is the baseline to beat: the new graph retriever keeps
+its idea (find entities in the question, then follow edges) and replaces the
+fixed "top 5 neighbours / top 10 relations" expansion with personalized
+PageRank over the whole graph.
 
 **Protocol.** The same hash split as `src/run_benchmark.py`: **dev** (1,078
 questions) is used to choose the PPR damping α; every reported number is on the
@@ -585,7 +648,8 @@ md(r"""
 
 code(r"""
 graph = R.GraphRetriever(G_full, alpha=best_alpha)
-retrievers = [bm25_plain, bm25, char, lsa, graph,
+original_rag = ORIG.OriginalGraphRAGRetriever(DATA_DIR, nodes.keys(), mapping)
+retrievers = [original_rag, bm25_plain, bm25, char, lsa, graph,
               R.RRFRetriever([bm25, lsa], name="Hybrid RRF (BM25 + LSA)"),
               R.RRFRetriever([bm25, graph], name="Hybrid RRF (BM25 + Graph)"),
               R.RRFRetriever([bm25, lsa, graph], name="Hybrid RRF (BM25 + LSA + Graph)")]
@@ -615,7 +679,7 @@ for yi, n in zip(y, order):
 axes[0].set_yticks(y, order); axes[0].set_xlim(0, 1.1); axes[0].grid(axis="y", visible=False)
 axes[0].set_title("Held-out retrieval quality"); axes[0].legend(loc="lower right")
 ks = [1, 3, 5, 10]
-show = ["BM25 (name+infobox)", "BM25 (+relations)", "Dense LSA-256", "Graph (linking + PPR)"]
+show = [original_rag.name, "BM25 (+relations)", "Dense LSA-256", "Graph (linking + PPR)"]
 for i, rname in enumerate(show):
     axes[1].plot(ks, [summary.loc[rname, f"Recall@{k}"] for k in ks], marker="o", lw=2, ms=6, color=V.SLOTS[i],
                  label=rname)
@@ -630,14 +694,14 @@ md(r"""
 
 code(r"""
 held = results[results["split"] == "held_out"]
-focus = ["BM25 (+relations)", "Dense LSA-256", "Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"]
+focus = [original_rag.name, "BM25 (+relations)", "Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"]
 by_hops = held[held.retriever.isin(focus)].pivot_table(index="hops", columns="retriever", values="AllEvidence@10")[focus]
 by_cat = held[held.retriever.isin(focus)].pivot_table(index="category", columns="retriever", values="AllEvidence@10")[focus]
 print("AllEvidence@10 by number of hops (held-out)"); display(by_hops)
 print("AllEvidence@10 by question category (held-out)"); display(by_cat)
 
 tests = []
-for a, b in [("Graph (linking + PPR)", "BM25 (+relations)"), ("Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"),
+for a, b in [("Graph (linking + PPR)", original_rag.name), ("Graph (linking + PPR)", "BM25 (+relations)"), ("Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"),
              ("BM25 (+relations)", "BM25 (name+infobox)")]:
     for m in ("NDCG@10", "AllEvidence@10"):
         tests.append({"A": a, "B": b, "metric": m, **R.bootstrap_ci(results, m, a, b, n=1000 if QUICK_RUN else 2000)})
@@ -738,6 +802,9 @@ summary_json = {
     "louvain_stability": {"modularity_mean": float(stab.modularity.mean()), "modularity_std": float(stab.modularity.std()),
                           "ari_mean": float(stab.ARI_vs_seed0.iloc[1:].mean())},
     "company_alignment": align.reset_index().rename(columns={"index": "method"}).to_dict(orient="records"),
+    "original_baseline": {"small_world": {k: v for k, v in osw.items() if not isinstance(v, (list, dict))},
+                          "pagerank_top5": [n["node"] for n in opr["top_nodes"][:5]],
+                          "communities": {k: v for k, v in ocm.items() if not isinstance(v, (list, dict))}},
     "retrieval_alpha": best_alpha,
     "retrieval_heldout": summary[cols].reset_index().to_dict(orient="records"),
 }
@@ -749,10 +816,43 @@ print("Figures:", sorted(p.name for p in FIG.glob("*.png")))
 
 
 md(r"""
+### 16.6 Original vs upgraded, side by side
+""")
+
+code(r"""
+lcc_louvain = comp.loc["louvain"]
+rows = [
+    ("PageRank #1", f"{opr['top_nodes'][0]['node']} (full graph)", f"{name(pr_ent.index[0])} (entity graph)"),
+    ("Small-world test", f"sigma {osw['small_world_sigma']:.1f} vs formulas, full graph",
+     f"sigma {sw.loc['degree_preserving', 'sigma']:.1f} vs degree-preserving null, artist network"),
+    ("Communities", f"{ocm['total_communities']:,} (isolates counted), Q {ocm['modularity']:.3f}, 1 run",
+     f"{int(lcc_louvain['communities'])} on LCC, Q {lcc_louvain['modularity']:.3f}, ARI vs companies {align.loc['louvain', 'ARI']:.2f}"),
+    ("Retrieval NDCG@10 (held-out)", f"{summary.loc[original_rag.name, 'NDCG@10']:.3f} original GraphRAG",
+     f"{summary.loc['Graph (linking + PPR)', 'NDCG@10']:.3f} graph linking + PPR"),
+    ("Retrieval AllEvidence@10", f"{summary.loc[original_rag.name, 'AllEvidence@10']:.3f}",
+     f"{summary.loc['Graph (linking + PPR)', 'AllEvidence@10']:.3f}"),
+    ("Hidden-entity recall@10", f"{summary.loc[original_rag.name, 'hidden_recall@10']:.3f}",
+     f"{summary.loc['Graph (linking + PPR)', 'hidden_recall@10']:.3f}"),
+    ("Retrieval latency (median ms)", f"{summary.loc[original_rag.name, 'latency_ms_median']:.1f}",
+     f"{summary.loc['Graph (linking + PPR)', 'latency_ms_median']:.1f}"),
+]
+versus = pd.DataFrame(rows, columns=["", "original code (2025)", "upgrade (2026)"]).set_index("")
+display(versus)
+versus.to_csv(MET / "original_vs_upgrade.csv")
+""")
+
+md(r"""
 ## 17. Key findings
 
 All numbers come from the cells above (full run, `QUICK_RUN=False`, seed 42).
 Retrieval numbers are on the 1,121 held-out questions.
+
+**Original vs upgrade.** The original code was run unchanged (Section 6b)
+and each result was revisited: PageRank #1 moves from *Diễn viên* (actor) to
+JYP Entertainment once attribute hubs are removed; the small-world claim holds
+against a sampled degree-preserving null (σ 8.4) but the original σ ≈ 43 came
+from formulas; Louvain's ~1,800 "communities" become 28 real ones on the
+connected entity graph (Q 0.621 → 0.788). Table in Section 16.6.
 
 **Data quality (RQ1)**
 * 1,920 of 4,735 raw nodes (41%) have no edge at all; most are songs (61% of
@@ -800,6 +900,13 @@ Retrieval numbers are on the 1,121 held-out questions.
   Kakao Entertainment and Universal Music (distributors working with many labels).
 
 **Retrieval (RQ6)**
+* The original chatbot retriever (`GraphRAG.retrieve_context`, keyword mode)
+  is already better than plain BM25 (NDCG@10 0.782), but finds the full
+  evidence chain for only 53.1% of questions and only 0.187 of the entities the
+  question does not name, because it expands a fixed 5 neighbours per entity.
+  Replacing that expansion with personalized PageRank raises these to 0.895,
+  84.5% and 0.717 (paired bootstrap +0.113 NDCG@10, 95% CI 0.101–0.125) and is
+  8× faster (1.2 vs 10.2 ms median).
 * Graph retrieval (entity linking + personalized PageRank, α = 0.9 chosen on
   dev) gets NDCG@10 0.895 and retrieves *every* gold entity in the top 10 for
   84.5% of questions, against 0.749 and 59.4% for the best text retriever
