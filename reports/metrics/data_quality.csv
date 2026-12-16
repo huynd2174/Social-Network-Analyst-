@@ -1,0 +1,10 @@
+check,count
+Nodes,4735
+Edges,6107
+Edges with a missing endpoint,0
+Self-loops,1
+"Duplicate edges (same source, type, target)",4
+Edges violating the schema,68
+Isolated nodes (no edge),1920
+Nodes with an infobox,1178
+Nodes merged by entity resolution,113
