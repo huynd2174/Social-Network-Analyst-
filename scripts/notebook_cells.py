@@ -604,7 +604,9 @@ the question). Latency is wall-clock per query on this machine's CPU.
 
 **Neural dense retrieval** (e.g. multilingual MiniLM, used by the original
 chatbot) needs a model download, so it is an optional cell that is off by
-default. Its numbers are not reported here because it was not run.
+default (`RUN_NEURAL_DENSE=1` turns it on). It was run once on Kaggle
+(CPU, 16 Dec 2026): NDCG@10 0.403, AllEvidence@10 0.143, weaker than BM25.
+Those numbers come from that run, not from this notebook's default output.
 """)
 
 code(r"""
@@ -957,8 +959,10 @@ connected entity graph (Q 0.621 → 0.788). Table in Section 16.6.
 * Equal-weight RRF *hurts* here: fusing the graph with BM25 and LSA lowers
   NDCG@10 from 0.895 to 0.763, because the weaker rankers push down the
   hidden entities that only the graph finds.
-* The offline LSA dense baseline is the weakest (NDCG@10 0.436). This says
-  little about neural embeddings, which were not run.
+* The offline LSA dense baseline is the weakest (NDCG@10 0.436). The
+  original chatbot's neural model (multilingual MiniLM), run separately on
+  Kaggle, is no better (NDCG@10 0.403): sentence embeddings blur the entity
+  names that these questions turn on.
 * Latency on this CPU: graph 1.2 ms median per query, BM25 0.1 ms.
 * Of the 174 held-out questions where the graph misses evidence, 68 are
   "which group shares a company with X" questions whose gold answer is one of
@@ -1008,13 +1012,13 @@ For whoever maintains this knowledge graph and chatbot:
 * Small-world clustering is inflated by building cliques from group membership.
 * Correlations between centrality measures and communities are descriptive; no
   causal claims are made.
-* Neural dense retrieval was not run (no model download in the test
-  environment); only the offline LSA baseline is reported.
+* Neural dense retrieval needs a model download, so the default run reports
+  only the offline LSA baseline; the MiniLM numbers come from one Kaggle run.
 
 ## 20. Future improvements
 
-* Edge-type-aware PPR (e.g. weight `MANAGED_BY` and `MEMBER_OF` higher), tuned on dev only.
-* Neural and hybrid retrieval with a multilingual embedding model on a Kaggle GPU.
+* Relation weights learned per question type rather than one global setting.
+* Fine-tune an embedding model on entity descriptions; the off-the-shelf one is weaker than BM25 here.
 * End-to-end answer accuracy with retrieved context, on hand-written questions.
 * Temporal analysis (debut years from infoboxes) to study how agencies' networks grew.
 

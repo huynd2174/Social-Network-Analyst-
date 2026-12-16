@@ -5,4 +5,4 @@ Communities,"1,829 (isolates counted), Q 0.621, 1 run","28 on LCC, Q 0.788, ARI 
 Retrieval NDCG@10 (held-out),0.782 original GraphRAG,0.898 relation-weighted graph PPR
 Retrieval AllEvidence@10,0.531,0.880
 Hidden-entity recall@10,0.187,0.790
-Retrieval latency (median ms),9.8,1.2
+Retrieval latency (median ms),10.0,1.2

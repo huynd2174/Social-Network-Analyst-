@@ -99,8 +99,12 @@ Ba "góc nhìn" của cùng dữ liệu:
 - **Không dùng LLM/API:** kết quả tái lập được, không tốn phí, không có khóa API.
 - **Tự viết BM25 trên ma trận thưa:** tránh thêm thư viện (rank_bm25 không có
   sẵn trên Kaggle), dễ kiểm thử.
-- **LSA thay vì embedding nơ-ron:** môi trường thử nghiệm không tải được mô
-  hình; notebook có ô tùy chọn để chạy mô hình MiniLM đa ngôn ngữ trên Kaggle.
+- **LSA làm baseline offline, MiniLM chạy trên Kaggle:** máy local không tải
+  được mô hình, nên mặc định dùng LSA. Trên Kaggle (bật `RUN_NEURAL_DENSE=1`)
+  em đã chạy đúng mô hình chatbot gốc dùng (paraphrase-multilingual-MiniLM-L12-v2):
+  NDCG@10 chỉ 0,403, đủ bằng chứng 14,3%, kém cả BM25 (0,749). Lý do: câu hỏi
+  xoay quanh tên riêng, embedding câu không phân biệt tốt "IU" với "IVE". Ghép
+  nó với đồ thị bằng RRF còn làm giảm (0,733).
 
 ## 6. Cách đọc các metrics
 
@@ -140,8 +144,8 @@ Ba "góc nhìn" của cùng dữ liệu:
 - Dữ liệu chỉ phủ những gì Wikipedia tiếng Việt có; NER theo luật có lỗi.
 - Gộp thực thể theo luật, cần người kiểm tra danh sách gộp.
 - Mạng nghệ sĩ tạo clique theo nhóm nên hệ số phân cụm cao một phần do cách dựng.
-- Chưa chạy embedding nơ-ron và chưa đánh giá câu trả lời cuối cùng của LLM.
-- Đã chạy thật trên Kaggle (CPU, clone repo, 332 giây, kết quả khớp); cách tải dataset lên Kaggle mới chỉ mô phỏng trên máy.
+- Embedding nơ-ron mới chạy một mô hình, trên CPU Kaggle; chưa đánh giá câu trả lời cuối cùng của LLM.
+- Đã chạy thật trên Kaggle hai lần (CPU, clone repo; lần hai ở commit 7c9525f, 32 test pass, 1.102 giây khi bật MiniLM, kết quả khớp); cách tải dataset lên Kaggle mới chỉ mô phỏng trên máy.
 
 ## 9. Có thể cải tiến gì
 
@@ -239,7 +243,7 @@ thêm bộ kiểm tra sự thật trả lời câu hỏi đóng bằng phép gia
 thị. Held-out: 71,2% → 97,9%. Lưu ý: câu hỏi sinh từ chính đồ thị.
 
 **17. Nếu có thêm thời gian bạn làm gì?**
-Embedding nơ-ron (đã có ô notebook, bật bằng `RUN_NEURAL_DENSE=1`), bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
+Fine-tune embedding trên mô tả thực thể, học trọng số cạnh theo loại câu hỏi, bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
 
 **18. Làm sao đảm bảo tái lập?**
 Seed cố định, notebook sinh từ script, 32 test pytest, CI chạy test và notebook
@@ -279,8 +283,8 @@ câu hỏi. Mọi thứ chạy trên CPU, có test và notebook tái lập."
    xuất + RRF. Graph thắng rõ, nhất là với thực thể ẩn và câu 3 bước
    (AllEvidence@10 0,746 vs 0,313). Hybrid cân bằng lại kém hơn — một phát
    hiện phản trực giác.
-5. **Hạn chế và bước tiếp (15 s).** Bộ câu hỏi sinh tự động, chưa có
-   embedding nơ-ron, đề xuất PPR theo loại cạnh.
+5. **Hạn chế và bước tiếp (15 s).** Bộ câu hỏi sinh tự động; embedding
+   MiniLM kém BM25 ở bài toán này; bước tiếp là học trọng số cạnh theo loại câu hỏi.
 
 ## 13. Trình bày đóng góp cá nhân một cách trung thực
 

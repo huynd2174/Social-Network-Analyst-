@@ -46,6 +46,11 @@ Outputs (figures, metrics CSV/JSON, interactive HTML) are written to
   notebook with `scripts/build_notebook.py --execute` on the Kaggle CPU image
   in 332 s; headline metrics matched the local run (some LSA-based hybrid
   scores differ in the third decimal).
+* **Second run (16 Dec 2026, `7c9525f`):** 32 tests passed; notebook executed
+  in 1,102 s with `RUN_NEURAL_DENSE=1`, which downloads
+  `paraphrase-multilingual-MiniLM-L12-v2` (internet must be on). The
+  relation-weighted PPR scored AllEvidence@10 0.884 (0.880 locally): the dev
+  grid has near-ties that can resolve differently across library versions.
 * **Dataset-upload path:** simulated locally (dataset copied to
   `/kaggle/input/<name>/`, notebook run from `/kaggle/working` with no
   repository on the path); not yet repeated on kaggle.com.

@@ -175,7 +175,12 @@ against unweighted PPR they add +3.6 points AllEvidence@10 (95% CI 2.3–4.9) bu
 only +0.003 NDCG@10, and slightly lower MRR (0.916 vs 0.926). The cascade equals
 the weighted graph because the linker finds an entity in every benchmark
 question, so its BM25 fallback never fires. Neural dense retrieval
-is available as an optional notebook cell but was not run, so no number is reported.
+with the original chatbot's embedding model (`paraphrase-multilingual-MiniLM-L12-v2`)
+was run on Kaggle only (`RUN_NEURAL_DENSE=1`, needs internet): NDCG@10 0.403,
+AllEvidence@10 0.143, hidden-entity recall 0.087, 69 ms median per query on CPU,
+so it is weaker than BM25 on this entity-centric task; fusing it with the
+weighted graph by RRF lowers NDCG@10 to 0.733, and the graph → neural cascade
+equals the graph alone (0.898).
 
 **Chatbot** (graph-only mode, `python src/run_benchmark.py`):
 
@@ -251,8 +256,8 @@ The original crawling, NER and Neo4j pipeline is documented in
 | Component | Status |
 |---|---|
 | `notebooks/00_complete_analysis.ipynb` | Tested locally with the full dataset (Python 3.13, networkx 3.7), clean kernel, Run All, no errors; also with `QUICK_RUN=1` |
-| `src/graph_analytics`, chatbot fact checker | 30 pytest tests pass locally |
-| Kaggle | Tested on Kaggle (16 Dec 2026, private notebook, CPU, Python 3.13.18, networkx 3.7, pandas 2.3.3, scikit-learn 1.6.1): repository cloned at `2db4f48`, 30 tests passed, the notebook ran end to end in 332 s with the same headline metrics. The Kaggle Dataset upload path (`docs/kaggle_guide.md`) was only simulated locally. |
+| `src/graph_analytics`, chatbot fact checker | 32 pytest tests pass locally and in CI |
+| Kaggle | Tested on Kaggle (16 Dec 2026, private notebook, CPU, Python 3.13.18): repository cloned at `7c9525f`, 32 tests passed, the notebook ran end to end in 1,102 s with neural dense retrieval switched on (`RUN_NEURAL_DENSE=1`; 332 s without it at `2db4f48`). Headline metrics match the local run; the relation-weighted PPR differs slightly (AllEvidence@10 0.884 vs 0.880 locally) because near-tied dev configurations can rank differently across library versions. The Kaggle Dataset upload path (`docs/kaggle_guide.md`) was only simulated locally. |
 | Crawler, NER, Neo4j import | Static validation only (compiles); not re-run |
 
 ## Limitations
@@ -261,12 +266,12 @@ The original crawling, NER and Neo4j pipeline is documented in
 * Template-generated benchmark favours graph retrieval and contains some wrong labels.
 * Entity resolution is heuristic; merges are listed for manual review.
 * Clustering of the artist projection is partly an artefact of clique construction.
-* No neural dense retrieval or end-to-end answer evaluation with an LLM.
+* Neural dense retrieval was run on Kaggle only (one model, CPU); no end-to-end answer evaluation with an LLM.
 
 ## Future improvements
 
-* Edge-type-aware personalized PageRank, tuned on dev only.
-* Multilingual neural embeddings and weighted fusion on a Kaggle GPU.
+* Learn relation weights per question type instead of one global setting.
+* Fine-tune an embedding model on entity descriptions, since the off-the-shelf one is weaker than BM25 here.
 * A small hand-written test set of free-form questions.
 * Temporal network analysis using debut years.
 
