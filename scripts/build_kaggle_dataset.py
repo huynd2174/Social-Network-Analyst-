@@ -29,7 +29,11 @@ def main():
     for pkg in ("graph_analytics", "chatbot"):
         shutil.copytree(ROOT / "src" / pkg, out / "src" / pkg,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    shutil.copy2(ROOT / "src" / "network_analysis_algorithms.py", out / "src" / "network_analysis_algorithms.py")
+    for module in ("network_analysis_algorithms.py", "advanced_community_analysis.py",
+                   "batch_shortest_path_runner.py", "run_benchmark.py"):
+        shutil.copy2(ROOT / "src" / module, out / "src" / module)
+    (out / "docs").mkdir()
+    shutil.copy2(ROOT / "docs" / "batch_shortest_paths_results.md", out / "docs" / "batch_shortest_paths_results.md")
     shutil.copy2(ROOT / "notebooks" / "00_complete_analysis.ipynb", out / "00_complete_analysis.ipynb")
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file()) / 1e6
     print(f"Wrote {out} ({size:.1f} MB). Upload it as a Kaggle Dataset.")

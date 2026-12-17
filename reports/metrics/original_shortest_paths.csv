@@ -1,0 +1,11 @@
+,source,target,"hops (NetworkX, now)","hops (Neo4j, Dec 2025)",path
+1,BTS,BLACKPINK,2,2,BTS → Jisoo → BLACKPINK
+2,BLACKPINK,AKMU,3,4,BLACKPINK → Bekuh Boom → Pop → AKMU
+3,Kill This Love (bài hát),Yet to Come (The Most Beautiful Moment),4,4,Kill This Love (bài hát) → Bekuh Boom → Pop → BTS → Yet to Come (The Most Beautiful Moment)
+4,2 Cool 4 Skool,Yet to Come (The Most Beautiful Moment),2,2,2 Cool 4 Skool → BTS → Yet to Come (The Most Beautiful Moment)
+5,BTS,Universal Music,1,1,BTS → Universal Music
+6,BLACKPINK,Pop,2,3,BLACKPINK → Bekuh Boom → Pop
+7,Pdogg,Bekuh Boom,2,2,Pdogg → Nhạc sĩ → Bekuh Boom
+8,RM (rapper),Bekuh Boom,2,2,RM (rapper) → Nhạc sĩ → Bekuh Boom
+9,BTS,Hip hop,1,1,BTS → Hip hop
+10,BLACKPINK,YG Entertainment,3,3,BLACKPINK → Universal Music → Psy → YG Entertainment

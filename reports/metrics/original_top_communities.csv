@@ -1,0 +1,11 @@
+community,size,dominant type,dominant share %,type mix,sample nodes
+1,265,Artist,57.7,"{'Artist': 153, 'Company': 32, 'Occupation': 20, 'Album': 10, 'Group': 12, 'Genre': 16, 'Song': 18, 'Instrument': 4}","JB (ca sĩ), Company_Mystic89, Ahn Daniel, Occupation_Rapper, Go Live (album)"
+2,258,Song,43.8,"{'Song': 113, 'Artist': 53, 'Album': 58, 'Group': 17, 'Company': 9, 'Genre': 5, 'Occupation': 2, 'Instrument': 1}","What To Do, Yewon, Savage (bài hát của Aespa), Life's Too Short (bài hát của Aespa), Athena"
+3,256,Artist,48.8,"{'Artist': 125, 'Group': 14, 'Company': 31, 'Instrument': 20, 'Genre': 15, 'Song': 23, 'Occupation': 22, 'Album': 6}","Raina, After School (nhóm nhạc), Song Joong-ki, Company_Gp Entertainment, Kim Hee-chul"
+4,185,Artist,50.3,"{'Genre': 13, 'Artist': 93, 'Album': 3, 'Company': 30, 'Song': 14, 'Group': 24, 'Instrument': 4, 'Occupation': 4}","Genre_Teenpop, Kim Nam-joo (ca sĩ), A Class (album), Company_Mbk Entertainment, Kim Jae-hwan (ca sĩ)"
+5,172,Artist,48.3,"{'Song': 32, 'Artist': 83, 'Occupation': 2, 'Group': 18, 'Album': 14, 'Company': 21, 'Instrument': 1, 'Genre': 1}","Moya, Choi Ye-na, Occupation_Streamer, Song Hyeong-jun, I Don't Care"
+6,156,Artist,35.3,"{'Song': 40, 'Album': 33, 'Artist': 55, 'Group': 13, 'Genre': 7, 'Company': 5, 'Occupation': 3}","Spectrum, Work It, What a Life (EP), Park Kyung, Rookie (bài hát của Red Velvet)"
+7,146,Song,39.7,"{'Song': 58, 'Artist': 52, 'Album': 18, 'Group': 10, 'Company': 4, 'Instrument': 1, 'Genre': 2, 'Occupation': 1}","I'm Sorry, Jackson, Born Pink, All Eyes on Me (bài hát của Jisoo), Apt. (bài hát)"
+8,142,Artist,43.7,"{'Artist': 62, 'Group': 18, 'Song': 37, 'Album': 15, 'Company': 6, 'Genre': 3, 'Occupation': 1}","Yulhee, Narae, Imfact, Because I Know, Man"
+9,134,Song,50.7,"{'Artist': 28, 'Song': 68, 'Genre': 6, 'Album': 19, 'Company': 5, 'Group': 7, 'Occupation': 1}","Woo Ji-yoon, Butter, Oh Yeah, Just Do You, On (bài hát)"
+10,126,Artist,38.1,"{'Group': 14, 'Artist': 48, 'Song': 21, 'Album': 31, 'Company': 10, 'Genre': 2}","MXM, Jooheon, Yan An, Isa, A Year Ago"

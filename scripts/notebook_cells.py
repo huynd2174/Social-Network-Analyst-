@@ -15,7 +15,7 @@ md(r"""
 | Author | Duc Huy Nguyen (huynd2174) |
 | Original project | Oct–Dec 2025, university course project |
 | This notebook | Dec 2026 upgrade: graph analytics, community detection, retrieval evaluation |
-| Runtime | CPU only, no API keys, no Neo4j. Full run ≈ 1–2 min; `QUICK_RUN=True` for a smoke test |
+| Runtime | CPU only, no API keys, no Neo4j. Full run ≈ 4–6 min on a 4-core CPU; `QUICK_RUN=True` for a smoke test |
 
 ## 1. Project overview
 
@@ -134,6 +134,69 @@ print(f"Data: {DATA_DIR}\nOutputs: {OUT}\nQUICK_RUN={QUICK_RUN}")
 """)
 
 md(r"""
+## 5b. The original 2025 notebook, run in full
+
+The original project's analysis notebook (`notebooks/network_analysis.ipynb`)
+is reproduced below **cell by cell, with its code unchanged** (its Vietnamese
+comments and printouts included), so every step and number of the original
+can be checked before anything is upgraded. Two things are set up around it
+and do not change its logic:
+
+* it reads `data/korean_artists_graph_bfs.json` by relative path, so it runs
+  in a working folder whose `data/` points at the dataset;
+* its PageRank cells save figures to `outputs/`, a folder the original
+  repository did not contain (the chart cell failed with *No such file or
+  directory*), so the folder is created first.
+
+The original sets Matplotlib to the non-interactive `Agg` backend and saves its
+charts to files; they are shown after the cells that create them. The cells
+after the original part reset the plotting backend and the working folder.
+""")
+
+code(r"""
+import shutil
+ORIG_WORK = OUT / "original_notebook_run"
+(ORIG_WORK / "outputs").mkdir(parents=True, exist_ok=True)
+(ORIG_WORK / "data").mkdir(exist_ok=True)
+src_graph = DATA_DIR / "korean_artists_graph_bfs.json"
+dst_graph = ORIG_WORK / "data" / src_graph.name
+if not dst_graph.exists():
+    shutil.copyfile(src_graph, dst_graph)
+NOTEBOOK_CWD = Path.cwd()
+os.chdir(ORIG_WORK)
+print(f"Running the original notebook in {ORIG_WORK}")
+""")
+
+# ---- original notebook cells, read from notebooks/network_analysis.ipynb at build time ----
+import json as _json
+import re
+from pathlib import Path as _Path
+_orig = _json.loads((_Path(__file__).resolve().parents[1] / "notebooks" / "network_analysis.ipynb").read_text(encoding="utf-8"))
+for _i, _c in enumerate(_orig["cells"]):
+    _src = "".join(_c["source"]).strip()
+    if not _src:
+        continue
+    if _c["cell_type"] == "markdown":
+        _src = re.sub(r"^#{1,6} ", "#### ", _src, flags=re.M)  # keep the original headings below this notebook's
+        md(f"*Original notebook, cell {_i}:*\n\n{_src}")
+    else:
+        code(f"# Original notebook cell {_i} (unchanged)\n{_src}")
+
+code(r"""
+# Back to this notebook's settings after the original part.
+import matplotlib
+from IPython.display import Image
+matplotlib.use("module://matplotlib_inline.backend_inline")
+V.set_style()
+os.chdir(NOTEBOOK_CWD)
+for png in ["small_world_analysis.png", "outputs/pagerank_analysis.png", "outputs/pagerank_by_type.png", "community_analysis.png"]:
+    f = ORIG_WORK / png
+    print(("shown: " if f.exists() else "not created: ") + png)
+    if f.exists():
+        display(Image(filename=str(f), width=900))
+""")
+
+md(r"""
 ## 6. Data loading
 """)
 
@@ -185,6 +248,143 @@ baseline = pd.DataFrame([
 display(baseline)
 print(f"Original pipeline runtime: {orig['runtime_s']:.1f} s")
 baseline.to_csv(MET / "original_baseline.csv")
+""")
+
+md(r"""
+### 6b.1 Every result of the original script, in full
+
+The table above is a summary. The cells below show everything
+`network_analysis_algorithms.py` computes, as the original reported it:
+the complete printed log, the small-world statistics, PageRank (top 20, by
+node type, best node per type), degree and betweenness top 10, and the
+community sizes, types and top 10 communities.
+""")
+
+code(r"""
+print(orig["log"])
+""")
+
+code(r"""
+sw_full = pd.Series({k: v for k, v in osw.items()}, name="value").to_frame()
+display(sw_full)
+pr_top = pd.DataFrame(opr["top_nodes"][:20])
+print("PageRank, top 20 (original full graph)"); display(pr_top)
+pr_label = pd.DataFrame(opr["pagerank_by_label"]).T.sort_values("average", ascending=False)
+print("Mean PageRank by node type"); display(pr_label)
+print("Highest-PageRank node of each type"); display(pd.DataFrame(opr["top_by_label"]).T)
+cent10 = pd.DataFrame({"degree": [d["node"] for d in opr["degree_centrality_top10"]],
+                       "degree score": [d["score"] for d in opr["degree_centrality_top10"]],
+                       "betweenness": [d["node"] for d in opr["betweenness_centrality_top10"]],
+                       "betweenness score": [d["score"] for d in opr["betweenness_centrality_top10"]]},
+                      index=range(1, 11))
+print("Degree and betweenness centrality, top 10"); display(cent10)
+pr_top.to_csv(MET / "original_pagerank_top20.csv", index=False)
+cent10.to_csv(MET / "original_centrality_top10.csv")
+""")
+
+code(r"""
+print(f"Communities: {ocm['total_communities']:,} (method: {ocm['method']}), modularity {ocm['modularity']:.4f}")
+print("Community sizes:", ocm["community_sizes"]); print("Community types:", ocm["community_types"])
+top_comm = pd.DataFrame([{"community": c["id"], "size": c["size"], "dominant type": c["dominant_label"],
+                          "dominant share %": round(c["dominant_label_percentage"], 1),
+                          "type mix": c["label_distribution"], "sample nodes": ", ".join(c["sample_nodes"])}
+                         for c in ocm["top_communities"]]).set_index("community")
+display(top_comm)
+top_comm.to_csv(MET / "original_top_communities.csv")
+""")
+
+md(r"""
+### 6c. The original advanced community analysis, run in full
+
+`src/advanced_community_analysis.py` (`main()`, unchanged) runs five
+community algorithms (Louvain, greedy modularity, label propagation,
+asynchronous label propagation, 3-clique percolation; Girvan–Newman when the
+graph is small enough), compares them, and for the best one reports internal
+and external density, conductance and cut ratio per community, hub and bridge
+nodes, company- and group-centred communities, and a resolution sweep. It
+reads `data/korean_artists_graph_bfs.json` and writes its results and figure
+relative to the working folder, so it runs in its own folder here.
+""")
+
+code(r"""
+adv = ORIG.run_original_advanced_communities(DATA_DIR, OUT / "original_advanced_run")
+print(adv["log"])
+print(f"Runtime {adv['runtime_s']:.1f} s")
+""")
+
+code(r"""
+from IPython.display import Image
+ar = adv["results"]
+print("Algorithms compared (original graph):"); display(pd.DataFrame(ar["comparison"]).T)
+q = ar["quality"]
+print({k: v for k, v in q.items() if k != "communities_detail"})
+display(pd.DataFrame(q["communities_detail"]).set_index("rank").head(10))
+print("Hub nodes of the largest communities")
+display(pd.DataFrame([{"community": c["community_id"], "size": c["size"],
+                       "hubs": ", ".join(h["node"] for h in c["hubs"])} for c in ar["structure"]["hub_nodes"]]))
+print("Bridge nodes:", [b if isinstance(b, str) else b.get("node") for b in ar["structure"].get("bridge_nodes", [])])
+print("Company-centred communities")
+display(pd.DataFrame(ar["semantic"]["company_communities"])[["rank", "size", "main_company", "groups"]])
+print("Resolution sweep"); display(pd.DataFrame(ar["hierarchical"]["levels"])[["resolution", "num_communities", "modularity"]])
+pd.DataFrame(ar["comparison"]).T.to_csv(MET / "original_advanced_algorithms.csv")
+display(Image(filename=str(adv["figure"]), width=900))
+""")
+
+md(r"""
+### 6d. The original shortest-path queries
+
+`src/batch_shortest_path_runner.py` asked Neo4j for the shortest path between
+10 node pairs and saved the answers to `docs/batch_shortest_paths_results.md`
+(December 2025). Neo4j is not available offline, so the same 10 pairs are
+solved here with NetworkX on the original undirected graph and printed with the
+original `format_path`. The recorded Neo4j lengths are shown next to them;
+Section 16.5 repeats the pairs with the upgraded, attribute-free evidence paths.
+""")
+
+code(r"""
+osp = ORIG.original_shortest_paths(orig["graph"])
+rec = ORIG.recorded_shortest_paths(find_package().parent / "docs" / "batch_shortest_paths_results.md") \
+    if (find_package().parent / "docs" / "batch_shortest_paths_results.md").exists() else {}
+sp_table = pd.DataFrame([{"source": r["source"], "target": r["target"], "hops (NetworkX, now)": r["length"],
+                          "hops (Neo4j, Dec 2025)": rec.get((r["source"], r["target"])),
+                          "path": " → ".join(orig["graph"].nodes[n].get("title", n) for n in (r["path"] or []))}
+                         for r in osp], index=range(1, len(osp) + 1))
+display(sp_table)
+for i, r in enumerate(osp, 1):
+    print(f"## {i}. {r['source']} → {r['target']}\n{r['text']}\n")
+sp_table.to_csv(MET / "original_shortest_paths.csv")
+""")
+
+md(r"""
+### 6e. The chatbot benchmark
+
+The original project evaluated the GraphRAG chatbot on 2,199 generated
+multi-hop questions (`data/kpop_eval_2000_multihop_max3hop.json`).
+`src/run_benchmark.py` runs that evaluation in graph-only mode (no LLM) and
+reports accuracy overall, on the dev / held-out halves, by category and by
+number of hops. The chatbot code on this branch includes the fixes described in
+`CHANGELOG.md`; the original `main` branch scored 72.1% on the same run.
+""")
+
+code(r"""
+bench_py = find_package() / "run_benchmark.py"
+if bench_py.exists():
+    import importlib
+    bench_cwd = Path.cwd()
+    os.chdir(DATA_DIR.parent)  # the chatbot reads data/... by relative path
+    try:
+        RB = importlib.import_module("run_benchmark")
+        sys.argv = ["run_benchmark.py", "--dataset", str(DATA_DIR / "kpop_eval_2000_multihop_max3hop.json"),
+                    "--output", str(MET / "chatbot_benchmark.json")]
+        t = time.perf_counter()
+        RB.main()
+        print(f"Benchmark runtime {time.perf_counter() - t:.1f} s")
+    finally:
+        os.chdir(bench_cwd)
+    bench = json.loads((MET / "chatbot_benchmark.json").read_text(encoding="utf-8"))
+    display(pd.DataFrame(bench["breakdown"]).T)
+else:
+    print("src/run_benchmark.py not found; skipped")
 """)
 
 md(r"""
@@ -800,6 +1000,46 @@ for a, b in [("Jimin", "Company_HYBE"), ("Jungkook", "Jimin"), ("Taeyeon", "Comp
     print(f"{name(a)} -> {name(b)} ({len(ev['path']) - 1} hops)")
     for hop in ev["facts"]:
         print("   ", " | ".join(f"{name(s)} -[{r}]-> {name(t)}" for s, r, t in hop))
+""")
+
+md(r"""
+The same 10 pairs the original asked Neo4j (Section 6d), now on the cleaned
+graph with attribute hubs skipped. Original paths such as BLACKPINK → Pop
+(genre) or a route through *Pop* or *Hip hop* connect almost anything; the
+evidence paths only use relations between real entities and cite the facts.
+""")
+
+code(r"""
+def resolve(n):
+    for c in (n, *(f"{p}_{n}" for p in ("Company", "Genre", "Occupation", "Instrument"))):
+        c = mapping.get(c, c)
+        if c in G_full:
+            return c
+    return None
+
+rows = []
+for r in osp:
+    a, b = resolve(r["source"]), resolve(r["target"])
+    ev = R.evidence_path(G_full, edges, a, b, max_hops=6) if a and b else {"found": False, "reason": "not in graph", "path": []}
+    attr_target = G_full.nodes[b].get("label") in D.ATTRIBUTE_TYPES if b else False
+    rows.append({"pair": f"{r['source']} → {r['target']}", "original hops": r["length"],
+                 "original path": " → ".join(orig["graph"].nodes[n].get("title", n) for n in (r["path"] or [])),
+                 "evidence hops": len(ev["path"]) - 1 if ev["found"] else None,
+                 "evidence path": " → ".join(name(n) for n in ev["path"]) if ev["found"] else ev["reason"],
+                 "target is an attribute": attr_target})
+paths_vs = pd.DataFrame(rows, index=range(1, len(rows) + 1))
+display(paths_vs)
+paths_vs.to_csv(MET / "shortest_paths_original_vs_evidence.csv")
+""")
+
+md(r"""
+**What the 10 paths show.** Skipping attribute hubs removes the routes through
+*Nhạc sĩ* (songwriter) and *Pop*, so Pdogg → Bekuh Boom becomes a 5-hop chain
+through BTS, Universal Music and BLACKPINK instead of "both are songwriters".
+Two paths expose data errors that no algorithm fixes: BTS → BLACKPINK runs
+through a rule-based edge *Jisoo MEMBER_OF BTS* (confidence 0.7), and
+BLACKPINK has no `MANAGED_BY` edge to YG Entertainment (only YGEX, Interscope,
+Universal Music and Polydor), so the shortest route to YG goes through Psy.
 """)
 
 code(r"""

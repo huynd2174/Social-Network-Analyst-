@@ -11,9 +11,23 @@ evaluation, data-quality fixes, tests and a Kaggle-ready notebook. See
 
 ## Original project and what this upgrade changes
 
-The upgrade keeps the original pipeline and builds on it. The original code is
-run unchanged inside the new notebook (Section 6b) so every new result sits
-next to what the 2025 code produced on the same data.
+The upgrade keeps the original pipeline and builds on it. Every analysis the
+original project ran is re-run in full inside the new notebook before anything
+is changed, so every new result sits next to what the 2025 code produced:
+
+* **Section 5b**: all cells of `notebooks/network_analysis.ipynb`, code
+  unchanged, with their printouts and four charts (the PageRank chart cell used
+  to fail because `outputs/` did not exist; the folder is now created first).
+* **Section 6b**: `network_analysis_algorithms.py` on the full merged graph,
+  with its whole log, small-world statistics, PageRank top 20 / by type,
+  degree and betweenness top 10, and top 10 communities.
+* **Section 6c**: `advanced_community_analysis.py` `main()`: five algorithms,
+  density / conductance / cut ratio, hubs and bridges, company communities,
+  resolution sweep and its figure.
+* **Section 6d**: the 10 shortest-path queries of `batch_shortest_path_runner.py`
+  (NetworkX instead of Neo4j, which is not available offline; 8 of 10 lengths
+  match the recorded Neo4j run, the other 2 are shorter).
+* **Section 6e**: the 2,199-question chatbot benchmark (`run_benchmark.py`).
 
 | Original component (2025) | What it does | What the upgrade does with it |
 |---|---|---|
@@ -21,6 +35,8 @@ next to what the 2025 code produced on the same data.
 | `src/network_analysis_algorithms.py`, `notebooks/network_analysis.ipynb` | Small world, PageRank and Louvain on one graph of all node types | Kept and run as the baseline. Each result is revisited: attribute hubs removed before PageRank, small world tested against sampled null models, Louvain run on the connected entity graph and compared with two other methods, seeds and companies. Adds a data-quality audit and entity resolution the original lacked. |
 | `src/chatbot/graph_rag.py` (`GraphRAG.retrieve_context`) | Chatbot retrieval: entity extraction, 1–2 hop subgraph expansion | Kept and evaluated as the baseline retriever. Fixed a regex that crashed entity extraction on some names. The new graph retriever keeps the same idea (link entities, follow edges) and replaces the fixed top-5-neighbour expansion with personalized PageRank. |
 | `src/chatbot/knowledge_graph.py`, `chatbot.py` | Graph access and answer routing | Fixed substring name matching and question routing; added `fact_checker.py`; chatbot imports without torch/neo4j. |
+| `src/advanced_community_analysis.py` | Five community algorithms and community quality measures | Run in full (Section 6c); its algorithm comparison is extended with NMI/ARI, seed stability and company alignment on the cleaned graph. |
+| `src/batch_shortest_path_runner.py`, `src/shortest_path_neo4j.py` | Shortest paths between 10 pairs in Neo4j | Same pairs solved offline (Section 6d) and compared with attribute-free evidence paths that cite facts (Section 16.5). |
 | `src/chatbot/evaluation*.py`, `data/kpop_eval_2000_multihop_max3hop.json` | Generated benchmark | Reused as is for both the chatbot benchmark and the retrieval evaluation, with a fixed dev / held-out split. |
 
 | Result | Original code | Upgrade |
@@ -248,7 +264,7 @@ not been published on Kaggle yet, so there is no public Kaggle link.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests                       # 33 tests
+python -m pytest tests                       # 34 tests
 python scripts/build_notebook.py --execute   # regenerate and run the notebook
 QUICK_RUN=1 python scripts/build_notebook.py --execute --output /tmp/quick.ipynb
 python src/run_benchmark.py                  # chatbot benchmark
@@ -262,7 +278,7 @@ The original crawling, NER and Neo4j pipeline is documented in
 | Component | Status |
 |---|---|
 | `notebooks/00_complete_analysis.ipynb` | Tested locally with the full dataset (Python 3.13, networkx 3.7), clean kernel, Run All, no errors; also with `QUICK_RUN=1` |
-| `src/graph_analytics`, chatbot fact checker | 33 pytest tests pass locally and in CI |
+| `src/graph_analytics`, chatbot fact checker | 34 pytest tests pass locally and in CI |
 | Kaggle | Tested on Kaggle (16 Dec 2026, private notebook, CPU, Python 3.13.18): repository cloned at `7c9525f`, 32 tests passed, the notebook ran end to end in 1,102 s with neural dense retrieval switched on (`RUN_NEURAL_DENSE=1`; 332 s without it at `2db4f48`). Headline metrics match the local run; the relation-weighted PPR differs slightly (AllEvidence@10 0.884 vs 0.880 locally) because near-tied dev configurations can rank differently across library versions. The Kaggle Dataset upload path (`docs/kaggle_guide.md`) was only simulated locally. |
 | Crawler, NER, Neo4j import | Static validation only (compiles); not re-run |
 

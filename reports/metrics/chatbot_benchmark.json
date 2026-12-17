@@ -1,0 +1,1192 @@
+{
+  "all": {
+    "questions": 2199,
+    "accuracy": 0.9782
+  },
+  "dev": {
+    "questions": 1078,
+    "accuracy": 0.9768
+  },
+  "held_out": {
+    "questions": 1121,
+    "accuracy": 0.9795
+  },
+  "breakdown": {
+    "category: artist_company": {
+      "questions": 1127,
+      "accuracy": 0.9823
+    },
+    "category: labelmates": {
+      "questions": 330,
+      "accuracy": 0.9758
+    },
+    "category: same_company": {
+      "questions": 495,
+      "accuracy": 0.9919
+    },
+    "category: same_group": {
+      "questions": 247,
+      "accuracy": 0.9352
+    },
+    "hops: 1": {
+      "questions": 342,
+      "accuracy": 0.9912
+    },
+    "hops: 2": {
+      "questions": 1307,
+      "accuracy": 0.9725
+    },
+    "hops: 3": {
+      "questions": 550,
+      "accuracy": 0.9836
+    }
+  },
+  "avg_response_ms": 1.0,
+  "questions_with_label_issues": 61,
+  "label_issues": [
+    {
+      "id": "Q01716",
+      "question": "It'z Different là bài của HyunA (nhóm ITZY); nhóm này trực thuộc Company_JYP Entertainment, đúng hay sai?",
+      "unsupported": [
+        [
+          "HyunA",
+          "ITZY"
+        ]
+      ]
+    },
+    {
+      "id": "Q02111",
+      "question": "Seventeen của nhóm BTS hát Mic Drop (bài hát); BTS do công ty nào quản lý?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01413",
+      "question": "Felix Lee và Choi Jung-hoon đều thuộc nhóm U-KISS phải không?",
+      "unsupported": [
+        [
+          "Felix Lee",
+          "U-KISS"
+        ],
+        [
+          "Choi Jung-hoon",
+          "U-KISS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01917",
+      "question": "Ahn Yu-jin của nhóm BTS hát Bad Decisions (bài hát của Benny Blanco, BTS và Snoop Dogg); BTS được quản lý bởi Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02000",
+      "question": "Airplane Pt. 2 do Seventeen hát trong nhóm BTS; nhóm BTS thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01742",
+      "question": "Ahn Yu-jin của nhóm BTS hát Dynamite (bài hát của BTS); BTS được quản lý bởi Company_Stone Music, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01880",
+      "question": "Yet to Come (The Most Beautiful Moment) do Seventeen hát trong nhóm BTS; nhóm BTS thuộc Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02152",
+      "question": "Fancy (bài hát của Twice) do Kwon Mina hát trong nhóm TWICE; nhóm TWICE thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q01857",
+      "question": "Heart Shaker do Kwon Mina (nhóm TWICE) thực hiện, nhóm đó thuộc công ty Company_Stone Music, đúng hay sai?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q01585",
+      "question": "Kwon Mina và Nayeon có cùng nhóm nhạc không?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q00031",
+      "question": "Changmo (nhóm Stray Kids) do Company_SM Entertainment quản lý, đúng hay sai?",
+      "unsupported": [
+        [
+          "Changmo",
+          "Stray Kids"
+        ]
+      ]
+    },
+    {
+      "id": "Q01471",
+      "question": "Lee Know và Changmo đều thuộc nhóm Stray Kids phải không?",
+      "unsupported": [
+        [
+          "Changmo",
+          "Stray Kids"
+        ]
+      ]
+    },
+    {
+      "id": "Q02007",
+      "question": "Every Night (bài hát của EXID) do Ailee hát trong nhóm EXID; nhóm EXID thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Ailee",
+          "EXID"
+        ]
+      ]
+    },
+    {
+      "id": "Q01840",
+      "question": "Fire (bài hát của BTS) do Seventeen hát trong nhóm BTS; nhóm BTS thuộc Company_Ygex, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01607",
+      "question": "Jay Park và Changmo đều thuộc nhóm iKON phải không?",
+      "unsupported": [
+        [
+          "Changmo",
+          "iKON"
+        ]
+      ]
+    },
+    {
+      "id": "Q00073",
+      "question": "Baek A-yeon là thành viên NMIXX thuộc Company_Squ4d, đúng hay sai?",
+      "unsupported": [
+        [
+          "Baek A-yeon",
+          "NMIXX"
+        ]
+      ]
+    },
+    {
+      "id": "Q02038",
+      "question": "My Universe (bài hát) do Seventeen hát trong nhóm BTS; nhóm BTS thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01913",
+      "question": "Boy with Luv do Ahn Yu-jin (nhóm BTS) thực hiện, nhóm đó thuộc công ty Company_RBW, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q00351",
+      "question": "Baek A-yeon thuộc công ty Company_Squ4d, đúng hay sai?",
+      "unsupported": [
+        [
+          "Baek A-yeon",
+          "NMIXX"
+        ]
+      ]
+    },
+    {
+      "id": "Q02074",
+      "question": "Run (bài hát của BTS) do Ahn Yu-jin (nhóm BTS) thực hiện, nhóm đó thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01540",
+      "question": "Cả Kwon Mina và Hirai Momo đều là thành viên của MiSaMo, đúng không?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "MiSaMo"
+        ]
+      ]
+    },
+    {
+      "id": "Q00373",
+      "question": "Ahn Yu-jin có phải trực thuộc Company_Star Empire qua nhóm BTS không, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01574",
+      "question": "Cả Baek A-yeon và Sullyoon đều là thành viên của NMIXX, đúng không?",
+      "unsupported": [
+        [
+          "Baek A-yeon",
+          "NMIXX"
+        ]
+      ]
+    },
+    {
+      "id": "Q02087",
+      "question": "Dream Glow là bài của Seventeen (nhóm BTS); nhóm này trực thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01504",
+      "question": "Cả Sullyoon và Baek A-yeon đều là thành viên của NMIXX, đúng không?",
+      "unsupported": [
+        [
+          "Baek A-yeon",
+          "NMIXX"
+        ]
+      ]
+    },
+    {
+      "id": "Q00550",
+      "question": "Ailee thuộc công ty Company_Mbk, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ailee",
+          "EXID"
+        ]
+      ]
+    },
+    {
+      "id": "Q00020",
+      "question": "HyunA có phải trực thuộc Company_JYP Entertainment qua nhóm ITZY không, đúng hay sai?",
+      "unsupported": [
+        [
+          "HyunA",
+          "ITZY"
+        ]
+      ]
+    },
+    {
+      "id": "Q01922",
+      "question": "Signal (bài hát của Twice) do Kwon Mina (nhóm TWICE) thực hiện, nhóm đó thuộc công ty Company_Fnc, đúng hay sai?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q01927",
+      "question": "Life Goes On (bài hát của BTS) do Seventeen hát trong nhóm BTS; nhóm BTS thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02148",
+      "question": "Take Two là bài của Ahn Yu-jin (nhóm BTS); nhóm này trực thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02012",
+      "question": "All Night (bài hát của BTS và Juice Wrld) do Ahn Yu-jin (nhóm BTS) thực hiện, nhóm đó thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01601",
+      "question": "Hirai Momo và Kwon Mina có cùng nhóm nhạc không?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "MiSaMo"
+        ]
+      ]
+    },
+    {
+      "id": "Q01614",
+      "question": "Cả Lee Know và Changmo đều là thành viên của Stray Kids, đúng không?",
+      "unsupported": [
+        [
+          "Changmo",
+          "Stray Kids"
+        ]
+      ]
+    },
+    {
+      "id": "Q01996",
+      "question": "I Need U (bài hát của BTS) là bài của Seventeen (nhóm BTS); nhóm này trực thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01726",
+      "question": "Seventeen của nhóm BTS hát BTS, the Best; BTS được quản lý bởi Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01792",
+      "question": "On (bài hát) do Seventeen (nhóm BTS) thực hiện, nhóm đó thuộc công ty Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01947",
+      "question": "Not Today (bài hát của BTS) là bài của Ahn Yu-jin (nhóm BTS); nhóm này trực thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01946",
+      "question": "Heartbeat (bài hát của BTS) do Seventeen (nhóm BTS) thực hiện, nhóm đó thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01855",
+      "question": "DNA (bài hát của BTS) do Ahn Yu-jin hát trong nhóm BTS; nhóm BTS thuộc Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01567",
+      "question": "Jisoo và Im Yoon-ah có cùng nhóm nhạc không?",
+      "unsupported": [
+        [
+          "Im Yoon-ah",
+          "YG Family"
+        ]
+      ]
+    },
+    {
+      "id": "Q02021",
+      "question": "Seventeen của nhóm BTS hát Make It Right (bài hát của BTS); BTS do công ty nào quản lý?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01455",
+      "question": "Cả Lia (ca sĩ Hàn Quốc) và HyunA đều là thành viên của ITZY, đúng không?",
+      "unsupported": [
+        [
+          "HyunA",
+          "ITZY"
+        ]
+      ]
+    },
+    {
+      "id": "Q01720",
+      "question": "Idol (bài hát của BTS) là bài của Seventeen (nhóm BTS); nhóm này trực thuộc Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01419",
+      "question": "Ahn Yu-jin và RM (rapper) đều thuộc nhóm BTS phải không?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02047",
+      "question": "Take Two do Ahn Yu-jin hát trong nhóm BTS; nhóm BTS thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01963",
+      "question": "Spring Day (bài hát) do Seventeen (nhóm BTS) thực hiện, nhóm đó thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01954",
+      "question": "Kwon Mina của nhóm TWICE hát Dance the Night Away (bài hát của Twice); TWICE do công ty nào quản lý?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q01675",
+      "question": "Kwon Mina của nhóm TWICE hát One More Time (bài hát của Twice); TWICE được quản lý bởi Company_JYP Entertainment, đúng hay sai?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q01729",
+      "question": "Ahn Yu-jin của nhóm BTS hát Butter (bài hát); BTS được quản lý bởi Company_Daesung Entertainment, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02190",
+      "question": "BDZ (bài hát) do Kwon Mina (nhóm TWICE) thực hiện, nhóm đó thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Kwon Mina",
+          "TWICE"
+        ]
+      ]
+    },
+    {
+      "id": "Q01687",
+      "question": "Dynamite (bài hát của BTS) là bài của Seventeen (nhóm BTS); nhóm này trực thuộc Company_Pledis Entertainment, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q00079",
+      "question": "Ahn Yu-jin (nhóm BTS) do Company_HYBE quản lý, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01995",
+      "question": "Not Today (bài hát của BTS) do Seventeen (nhóm BTS) thực hiện, nhóm đó thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q00508",
+      "question": "Ahn Yu-jin là thành viên BTS thuộc Company_HYBE, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q02178",
+      "question": "Home (bài hát của BTS) do Seventeen hát trong nhóm BTS; nhóm BTS thuộc hãng nào?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q00300",
+      "question": "Ahn Yu-jin là thành viên BTS thuộc Company_Cj E&m Music And Live, đúng hay sai?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01410",
+      "question": "Jeon Boram và Hyolyn có cùng nhóm nhạc không?",
+      "unsupported": [
+        [
+          "Jeon Boram",
+          "Sistar19"
+        ]
+      ]
+    },
+    {
+      "id": "Q01496",
+      "question": "Cả RM (rapper) và Ahn Yu-jin đều là thành viên của BTS, đúng không?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01718",
+      "question": "Spring Day (bài hát) là bài của Seventeen (nhóm BTS); nhóm này trực thuộc Company_Mbk Entertainment, đúng hay sai?",
+      "unsupported": [
+        [
+          "Seventeen",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01988",
+      "question": "Fake Love (bài hát của BTS) là bài của Ahn Yu-jin (nhóm BTS); nhóm này trực thuộc công ty nào?",
+      "unsupported": [
+        [
+          "Ahn Yu-jin",
+          "BTS"
+        ]
+      ]
+    },
+    {
+      "id": "Q01550",
+      "question": "Cả Bobby (IKON) và Changmo đều là thành viên của iKON, đúng không?",
+      "unsupported": [
+        [
+          "Changmo",
+          "iKON"
+        ]
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "id": "Q00958",
+      "correct": false,
+      "dev": false,
+      "category": "same_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Không",
+      "predicted": "Có",
+      "question": "N.Flying và AOA Black có cùng công ty quản lý không?"
+    },
+    {
+      "id": "Q01351",
+      "correct": false,
+      "dev": true,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "D",
+      "predicted": "A",
+      "question": "Nhóm nào cùng công ty với CIX (nhóm nhạc)?"
+    },
+    {
+      "id": "Q01257",
+      "correct": false,
+      "dev": false,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "D",
+      "predicted": "A",
+      "question": "Nhóm nào cùng công ty với MiSaMo?"
+    },
+    {
+      "id": "Q01716",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "It'z Different là bài của HyunA (nhóm ITZY); nhóm này trực thuộc Company_JYP Entertainment, đúng hay sai?"
+    },
+    {
+      "id": "Q01413",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Felix Lee và Choi Jung-hoon đều thuộc nhóm U-KISS phải không?"
+    },
+    {
+      "id": "Q01917",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Ahn Yu-jin của nhóm BTS hát Bad Decisions (bài hát của Benny Blanco, BTS và Snoop Dogg); BTS được quản lý bởi Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q00518",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 1,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Nam Da-won thuộc công ty Company_Yuehua Entertainment, đúng hay sai?"
+    },
+    {
+      "id": "Q00589",
+      "correct": false,
+      "dev": true,
+      "category": "same_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Không",
+      "predicted": "Có",
+      "question": "N.Flying và AOA Black cùng thuộc một công ty phải không?"
+    },
+    {
+      "id": "Q01246",
+      "correct": false,
+      "dev": false,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "D",
+      "predicted": "A",
+      "question": "Nhóm nào là đồng công ty với ONEUS dưới Company_RBW?"
+    },
+    {
+      "id": "Q01880",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Yet to Come (The Most Beautiful Moment) do Seventeen hát trong nhóm BTS; nhóm BTS thuộc Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q01585",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Kwon Mina và Nayeon có cùng nhóm nhạc không?"
+    },
+    {
+      "id": "Q01471",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Lee Know và Changmo đều thuộc nhóm Stray Kids phải không?"
+    },
+    {
+      "id": "Q01607",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Jay Park và Changmo đều thuộc nhóm iKON phải không?"
+    },
+    {
+      "id": "Q00073",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Baek A-yeon là thành viên NMIXX thuộc Company_Squ4d, đúng hay sai?"
+    },
+    {
+      "id": "Q00427",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Kim Sung-kyu là thành viên INFINITE thuộc Company_Woollim, đúng hay sai?"
+    },
+    {
+      "id": "Q00477",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 1,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Irene (ca sĩ) do Company_Avex Trax quản lý, đúng hay sai?"
+    },
+    {
+      "id": "Q00351",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Baek A-yeon thuộc công ty Company_Squ4d, đúng hay sai?"
+    },
+    {
+      "id": "Q01540",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả Kwon Mina và Hirai Momo đều là thành viên của MiSaMo, đúng không?"
+    },
+    {
+      "id": "Q01574",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả Baek A-yeon và Sullyoon đều là thành viên của NMIXX, đúng không?"
+    },
+    {
+      "id": "Q01504",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả Sullyoon và Baek A-yeon đều là thành viên của NMIXX, đúng không?"
+    },
+    {
+      "id": "Q00020",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "HyunA có phải trực thuộc Company_JYP Entertainment qua nhóm ITZY không, đúng hay sai?"
+    },
+    {
+      "id": "Q01460",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Không",
+      "predicted": "Có",
+      "question": "Sunmi có chung nhóm với HyunA không?"
+    },
+    {
+      "id": "Q01601",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Hirai Momo và Kwon Mina có cùng nhóm nhạc không?"
+    },
+    {
+      "id": "Q01169",
+      "correct": false,
+      "dev": false,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "D",
+      "predicted": "C",
+      "question": "Nhóm nào là đồng công ty với CIX (nhóm nhạc) dưới Company_Warner Music?"
+    },
+    {
+      "id": "Q01705",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Dionysus (bài hát) là bài của RM (rapper) (nhóm BTS); nhóm này trực thuộc Company_Pony Canyon, đúng hay sai?"
+    },
+    {
+      "id": "Q01614",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả Lee Know và Changmo đều là thành viên của Stray Kids, đúng không?"
+    },
+    {
+      "id": "Q01119",
+      "correct": false,
+      "dev": false,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "B",
+      "predicted": "C",
+      "question": "Nhóm nào là đồng công ty với WJSN dưới Company_Kakao Entertainment?"
+    },
+    {
+      "id": "Q01726",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Seventeen của nhóm BTS hát BTS, the Best; BTS được quản lý bởi Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q01792",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "On (bài hát) do Seventeen (nhóm BTS) thực hiện, nhóm đó thuộc công ty Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q00982",
+      "correct": false,
+      "dev": true,
+      "category": "same_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Không",
+      "predicted": "Có",
+      "question": "AOA Black có chung công ty với AOA chứ?"
+    },
+    {
+      "id": "Q01855",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "DNA (bài hát của BTS) do Ahn Yu-jin hát trong nhóm BTS; nhóm BTS thuộc Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q01567",
+      "correct": false,
+      "dev": false,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Jisoo và Im Yoon-ah có cùng nhóm nhạc không?"
+    },
+    {
+      "id": "Q01455",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả Lia (ca sĩ Hàn Quốc) và HyunA đều là thành viên của ITZY, đúng không?"
+    },
+    {
+      "id": "Q01391",
+      "correct": false,
+      "dev": false,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "C",
+      "predicted": "A",
+      "question": "Nhóm nào cùng công ty với Boyfriend (nhóm nhạc)?"
+    },
+    {
+      "id": "Q00883",
+      "correct": false,
+      "dev": true,
+      "category": "same_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Không",
+      "predicted": "Có",
+      "question": "N.Flying có chung công ty với CNBLUE chứ?"
+    },
+    {
+      "id": "Q01720",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Idol (bài hát của BTS) là bài của Seventeen (nhóm BTS); nhóm này trực thuộc Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q01419",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Ahn Yu-jin và RM (rapper) đều thuộc nhóm BTS phải không?"
+    },
+    {
+      "id": "Q01675",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 3,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Kwon Mina của nhóm TWICE hát One More Time (bài hát của Twice); TWICE được quản lý bởi Company_JYP Entertainment, đúng hay sai?"
+    },
+    {
+      "id": "Q00560",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Jennie có phải trực thuộc Company_Interscope Records qua nhóm BLACKPINK không, đúng hay sai?"
+    },
+    {
+      "id": "Q01160",
+      "correct": false,
+      "dev": true,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "C",
+      "predicted": "A",
+      "question": "Nhóm nào cùng công ty với NU'EST?"
+    },
+    {
+      "id": "Q00223",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 1,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Kim Se-jeong do Company_Cj E&m quản lý, đúng hay sai?"
+    },
+    {
+      "id": "Q00079",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Ahn Yu-jin (nhóm BTS) do Company_HYBE quản lý, đúng hay sai?"
+    },
+    {
+      "id": "Q00508",
+      "correct": false,
+      "dev": false,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Đúng",
+      "predicted": "Sai",
+      "question": "Ahn Yu-jin là thành viên BTS thuộc Company_HYBE, đúng hay sai?"
+    },
+    {
+      "id": "Q01410",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Jeon Boram và Hyolyn có cùng nhóm nhạc không?"
+    },
+    {
+      "id": "Q01496",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả RM (rapper) và Ahn Yu-jin đều là thành viên của BTS, đúng không?"
+    },
+    {
+      "id": "Q01550",
+      "correct": false,
+      "dev": true,
+      "category": "same_group",
+      "hops": 2,
+      "label_issue": true,
+      "expected": "Có",
+      "predicted": "Không",
+      "question": "Cả Bobby (IKON) và Changmo đều là thành viên của iKON, đúng không?"
+    },
+    {
+      "id": "Q00193",
+      "correct": false,
+      "dev": true,
+      "category": "artist_company",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "Sai",
+      "predicted": "Đúng",
+      "question": "Kim Chae-won (sinh 2000) thuộc công ty Company_Stone Music, đúng hay sai?"
+    },
+    {
+      "id": "Q01323",
+      "correct": false,
+      "dev": false,
+      "category": "labelmates",
+      "hops": 2,
+      "label_issue": false,
+      "expected": "D",
+      "predicted": "B",
+      "question": "Nhóm nào cùng công ty với Boyfriend (nhóm nhạc)?"
+    }
+  ]
+}

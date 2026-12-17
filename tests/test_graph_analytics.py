@@ -273,3 +273,17 @@ def test_strict_entity_matching_drops_false_seeds(prepared):
     assert {"Eunhyuk", "Super Junior-M", "SM Entertainment"} <= found
     with pytest.raises(ValueError):
         O.OriginalGraphRAGRetriever(data_dir, prepared["nodes"].keys(), prepared["mapping"], entity_matching="fuzzy")
+
+
+def test_original_shortest_paths_match_recorded_neo4j_run():
+    """The 10 pairs of batch_shortest_path_runner, solved offline, mostly
+    reproduce the path lengths Neo4j returned in Dec 2025."""
+    from graph_analytics import original as O
+    G = O.run_original_analysis(D.find_data_dir(ROOT))["graph"]
+    paths = O.original_shortest_paths(G)
+    recorded = O.recorded_shortest_paths(ROOT / "docs" / "batch_shortest_paths_results.md")
+    assert len(paths) == len(recorded) == 10
+    same = sum(recorded[(p["source"], p["target"])] == p["length"] for p in paths)
+    assert same >= 8
+    assert all(p["length"] is None or p["length"] <= recorded[(p["source"], p["target"])] for p in paths)
+    assert "Độ dài" in paths[0]["text"]

@@ -246,7 +246,7 @@ thị. Held-out: 71,2% → 97,9%. Lưu ý: câu hỏi sinh từ chính đồ th�
 Fine-tune embedding trên mô tả thực thể, học trọng số cạnh theo loại câu hỏi, bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
 
 **18. Làm sao đảm bảo tái lập?**
-Seed cố định, notebook sinh từ script, 33 test pytest, CI chạy test và notebook
+Seed cố định, notebook sinh từ script, 34 test pytest, CI chạy test và notebook
 ở chế độ nhanh, metrics lưu vào file CSV/JSON trong repo.
 
 **20. Bản nâng cấp khác gì code gốc của bạn?**
