@@ -14,6 +14,17 @@ returned entities and relationship endpoints form the ranking, and ids are
 mapped from the chatbot graph to the merged graph. Every upgraded result is
 reported next to these baselines.
 
+**Fix inside the original retriever.** Error analysis of that baseline showed
+that its last entity-extraction rule matched every query word of 3+ letters
+inside entity titles, qualifier included, so "nhóm" (group) seeded
+"10cm (nhóm nhạc)" in 462 of 1,078 dev questions, and lowercase words after
+keywords were looked up because the context patterns used `re.IGNORECASE`.
+`GraphRAG(entity_matching="strict")` replaces that rule with whole-phrase
+matching of names without qualifiers (longest match first) and requires a
+capitalised name after keywords. Both settings are evaluated; the chatbot uses
+"strict". A variant that added personalized-PageRank neighbours inside the
+original pipeline was tried on dev only and dropped (NDCG@10 0.842 → 0.833).
+
 ## 1. Data quality and cleaning (`data.py`)
 
 * **Schema.** 20 allowed (source type, relation, target type) triples

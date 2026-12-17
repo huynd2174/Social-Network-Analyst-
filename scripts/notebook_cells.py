@@ -589,6 +589,7 @@ only be found by following relations.
 | Graph (linking + PPR) | dictionary entity linking, then personalized PageRank from the linked seeds |
 | Hybrid RRF | reciprocal rank fusion (k = 60) of several retrievers |
 | **Original GraphRAG (2025)** | the chatbot's own `GraphRAG.retrieve_context`, run unchanged in keyword mode: pattern / dictionary entity extraction, 1–2 hop subgraph expansion, relation scoring |
+| Original GraphRAG + strict entity matching | the same code with one fix: entity names must match as whole phrases (the original matched any 3-letter query word inside any title, so *nhóm* pulled in "10cm (nhóm nhạc)") |
 
 The original retriever is the baseline to beat: the new graph retriever keeps
 its idea (find entities in the question, then follow edges) and replaces the
@@ -678,11 +679,14 @@ md(r"""
 code(r"""
 graph = R.GraphRetriever(G_full, alpha=best_alpha)
 original_rag = ORIG.OriginalGraphRAGRetriever(DATA_DIR, nodes.keys(), mapping)
+# Same original code with one fix: whole-phrase entity matching (GraphRAG(entity_matching="strict")).
+strict_rag = ORIG.OriginalGraphRAGRetriever(DATA_DIR, nodes.keys(), mapping,
+                                            name="Original GraphRAG + strict entity matching", entity_matching="strict")
 typed = R.GraphRetriever(G_full, alpha=float(best_w.alpha), name="Graph (relation-weighted PPR)",
                          relation_weights={"MEMBER_OF": best_w.w_member, "SUBUNIT_OF": best_w.w_member,
                                            "MANAGED_BY": best_w.w_managed})
 cascade = R.CascadeRetriever(typed, bm25, name="Cascade (weighted graph -> BM25 fallback)")
-retrievers = [original_rag, bm25_plain, bm25, char, lsa, graph, typed, cascade,
+retrievers = [original_rag, strict_rag, bm25_plain, bm25, char, lsa, graph, typed, cascade,
               R.RRFRetriever([bm25, lsa], name="Hybrid RRF (BM25 + LSA)"),
               R.RRFRetriever([bm25, graph], name="Hybrid RRF (BM25 + Graph)"),
               R.RRFRetriever([bm25, lsa, graph], name="Hybrid RRF (BM25 + LSA + Graph)")]
@@ -727,14 +731,14 @@ md(r"""
 
 code(r"""
 held = results[results["split"] == "held_out"]
-focus = [original_rag.name, "BM25 (+relations)", "Graph (linking + PPR)", "Graph (relation-weighted PPR)", "Hybrid RRF (BM25 + LSA + Graph)"]
+focus = [original_rag.name, strict_rag.name, "BM25 (+relations)", "Graph (linking + PPR)", "Graph (relation-weighted PPR)", "Hybrid RRF (BM25 + LSA + Graph)"]
 by_hops = held[held.retriever.isin(focus)].pivot_table(index="hops", columns="retriever", values="AllEvidence@10")[focus]
 by_cat = held[held.retriever.isin(focus)].pivot_table(index="category", columns="retriever", values="AllEvidence@10")[focus]
 print("AllEvidence@10 by number of hops (held-out)"); display(by_hops)
 print("AllEvidence@10 by question category (held-out)"); display(by_cat)
 
 tests = []
-for a, b in [("Graph (relation-weighted PPR)", "Graph (linking + PPR)"), ("Cascade (weighted graph -> BM25 fallback)", "Graph (relation-weighted PPR)"), ("Graph (linking + PPR)", original_rag.name), ("Graph (linking + PPR)", "BM25 (+relations)"), ("Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"),
+for a, b in [(strict_rag.name, original_rag.name), ("Graph (relation-weighted PPR)", "Graph (linking + PPR)"), ("Cascade (weighted graph -> BM25 fallback)", "Graph (relation-weighted PPR)"), ("Graph (linking + PPR)", original_rag.name), ("Graph (linking + PPR)", "BM25 (+relations)"), ("Graph (linking + PPR)", "Hybrid RRF (BM25 + LSA + Graph)"),
              ("BM25 (+relations)", "BM25 (name+infobox)")]:
     for m in ("NDCG@10", "AllEvidence@10"):
         tests.append({"A": a, "B": b, "metric": m, **R.bootstrap_ci(results, m, a, b, n=1000 if QUICK_RUN else 2000)})
@@ -942,8 +946,16 @@ connected entity graph (Q 0.621 → 0.788). Table in Section 16.6.
 * The original chatbot retriever (`GraphRAG.retrieve_context`, keyword mode)
   is already better than plain BM25 (NDCG@10 0.782), but finds the full
   evidence chain for only 53.1% of questions and only 0.187 of the entities the
-  question does not name, because it expands a fixed 5 neighbours per entity.
-  Replacing that expansion with personalized PageRank raises these to 0.895,
+  question does not name. Error analysis found the main cause in its entity
+  extraction: any query word of 3+ letters was matched inside entity titles,
+  so *nhóm* ("group") seeded "10cm (nhóm nhạc)" in 462 of 1,078 dev
+  questions. Fixing only that (whole-phrase matching) raises held-out NDCG@10
+  to 0.836 (+0.054, 95% CI 0.046–0.061) and full evidence to 65.7% (+12.7
+  points), and makes it 3× faster. The chatbot now uses this matching
+  (benchmark accuracy 97.7% → 97.8%). Adding personalized-PageRank neighbours
+  inside the original pipeline did *not* help on dev (NDCG@10 0.842 → 0.833),
+  because the extra entities push out the relation endpoints it ranks next.
+  Replacing the whole retriever with personalized PageRank raises these to 0.895,
   84.5% and 0.717 (paired bootstrap +0.113 NDCG@10, 95% CI 0.101–0.125) and is
   8× faster (1.2 vs 10.2 ms median).
 * Graph retrieval (entity linking + personalized PageRank, α = 0.9 chosen on

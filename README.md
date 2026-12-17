@@ -30,7 +30,8 @@ next to what the 2025 code produced on the same data.
 | Communities | 1,829 (isolated nodes counted), Q = 0.621, one run | 28 on the connected entity graph, Q = 0.788 ± 0.001 over 10 seeds, ARI 0.54 with companies |
 | Retrieval NDCG@10 (held-out) | 0.782 (original GraphRAG) | 0.898 (relation-weighted graph PPR) |
 | Full evidence in top 10 | 53.1% | 88.0% |
-| Chatbot benchmark accuracy | 72.1% | 97.7% |
+| Original retriever's entity matching | any 3-letter word matched inside titles ("nhóm" → "10cm (nhóm nhạc)" in 43% of dev questions) | whole-phrase matching: NDCG@10 0.782 → 0.836, 3× faster |
+| Chatbot benchmark accuracy | 72.1% | 97.8% |
 
 ## Executive summary
 
@@ -53,7 +54,10 @@ next to what the 2025 code produced on the same data.
   evidence from 74.6% to 85.8%. Equal-weight hybrid fusion is worse than graph
   retrieval alone.
 * Chatbot fixes (name matching, a deterministic fact checker): graph-only
-  benchmark accuracy **72.1% → 97.7%** (held-out half 71.2% → 97.9%).
+  benchmark accuracy **72.1% → 97.8%** (held-out half 71.2% → 97.9%).
+* A bug in the original retriever's entity extraction (query words matched
+  inside entity titles) was fixed in place: held-out NDCG@10 0.782 → 0.836,
+  full evidence 53.1% → 65.7%, latency 10 → 3 ms.
 
 Everything runs on a CPU without Neo4j, GPUs or API keys.
 
@@ -156,6 +160,7 @@ median per query on a 4-core x86 CPU):
 | Retriever | MRR | Recall@10 | NDCG@10 | AllEvidence@10 | Hidden-entity recall@10 | Latency (ms) |
 |---|---|---|---|---|---|---|
 | Original GraphRAG (2025, keyword mode) | 0.876 | 0.815 | 0.782 | 0.531 | 0.187 | 10.2 |
+| Original GraphRAG + strict entity matching | 0.887 | 0.887 | 0.836 | 0.657 | 0.371 | 3.0 |
 | BM25 (name + infobox) | 0.528 | 0.576 | 0.436 | 0.298 | 0.085 | 0.10 |
 | BM25 (+ relation sentences) | 0.829 | 0.844 | 0.749 | 0.594 | 0.330 | 0.11 |
 | TF-IDF char 3–5 | 0.713 | 0.753 | 0.630 | 0.466 | 0.228 | 2.4 |
@@ -186,14 +191,15 @@ equals the graph alone (0.898).
 
 | | Before | After |
 |---|---|---|
-| All 2,199 questions | 72.1% | **97.7%** |
+| All 2,199 questions | 72.1% | **97.8%** |
 | Held-out half (1,121) | 71.2% | **97.9%** |
-| Labelmates (multiple choice) | 40.3% | 97.3% |
-| Mean response time | 74 ms | 1.1 ms |
+| Labelmates (multiple choice) | 40.3% | 97.6% |
+| Mean response time | 74 ms | 1.0 ms |
 
 Fixes: whole-word member matching (*Jin* no longer matches *Ahn Yu-jin*),
 routing of "same company" questions, and a deterministic fact checker based on
-set operations over graph neighbours. 28 of the 50 remaining errors come from
+set operations over graph neighbours, and whole-phrase entity matching in
+`GraphRAG` (`entity_matching="strict"`). 28 of the 48 remaining errors come from
 benchmark labels that state memberships the graph does not support.
 
 ## Recommendations
@@ -242,7 +248,7 @@ not been published on Kaggle yet, so there is no public Kaggle link.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests                       # 32 tests
+python -m pytest tests                       # 33 tests
 python scripts/build_notebook.py --execute   # regenerate and run the notebook
 QUICK_RUN=1 python scripts/build_notebook.py --execute --output /tmp/quick.ipynb
 python src/run_benchmark.py                  # chatbot benchmark
@@ -256,7 +262,7 @@ The original crawling, NER and Neo4j pipeline is documented in
 | Component | Status |
 |---|---|
 | `notebooks/00_complete_analysis.ipynb` | Tested locally with the full dataset (Python 3.13, networkx 3.7), clean kernel, Run All, no errors; also with `QUICK_RUN=1` |
-| `src/graph_analytics`, chatbot fact checker | 32 pytest tests pass locally and in CI |
+| `src/graph_analytics`, chatbot fact checker | 33 pytest tests pass locally and in CI |
 | Kaggle | Tested on Kaggle (16 Dec 2026, private notebook, CPU, Python 3.13.18): repository cloned at `7c9525f`, 32 tests passed, the notebook ran end to end in 1,102 s with neural dense retrieval switched on (`RUN_NEURAL_DENSE=1`; 332 s without it at `2db4f48`). Headline metrics match the local run; the relation-weighted PPR differs slightly (AllEvidence@10 0.884 vs 0.880 locally) because near-tied dev configurations can rank differently across library versions. The Kaggle Dataset upload path (`docs/kaggle_guide.md`) was only simulated locally. |
 | Crawler, NER, Neo4j import | Static validation only (compiles); not re-run |
 

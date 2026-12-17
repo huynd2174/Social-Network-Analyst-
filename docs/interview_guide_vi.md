@@ -246,7 +246,7 @@ thị. Held-out: 71,2% → 97,9%. Lưu ý: câu hỏi sinh từ chính đồ th�
 Fine-tune embedding trên mô tả thực thể, học trọng số cạnh theo loại câu hỏi, bộ câu hỏi viết tay, lọc NER theo độ tin cậy.
 
 **18. Làm sao đảm bảo tái lập?**
-Seed cố định, notebook sinh từ script, 32 test pytest, CI chạy test và notebook
+Seed cố định, notebook sinh từ script, 33 test pytest, CI chạy test và notebook
 ở chế độ nhanh, metrics lưu vào file CSV/JSON trong repo.
 
 **20. Bản nâng cấp khác gì code gốc của bạn?**
@@ -255,6 +255,15 @@ node thuộc tính chi phối, small world chỉ so với công thức, Louvain 
 cô lập, và bộ truy xuất GraphRAG gốc chỉ mở rộng 5 hàng xóm cố định. Bộ truy
 xuất mới giữ cùng ý tưởng nhưng dùng Personalized PageRank: NDCG@10 từ 0,782
 lên 0,895, khoảng tin cậy 95% của mức tăng là 0,101–0,125.
+
+**21. Lỗi đáng kể nhất bạn tìm thấy trong code gốc là gì?**
+Bước nhận thực thể của GraphRAG gốc lấy mọi từ ≥ 3 chữ trong câu hỏi rồi tìm
+trong tên thực thể, kể cả phần đuôi "(nhóm nhạc)". Vì vậy chữ "nhóm" kéo
+"10cm (nhóm nhạc)" vào 462/1.078 câu dev. Em sửa thành khớp nguyên cụm tên
+(bỏ phần đuôi), giữ cách cũ làm tùy chọn để so sánh: NDCG@10 0,782 → 0,836
+(CI +0,046 đến +0,061), đủ bằng chứng 53,1% → 65,7%, nhanh gấp 3. Em cũng thử
+thêm PPR vào bên trong pipeline gốc nhưng trên dev lại kém hơn (0,842 → 0,833)
+vì thực thể thêm vào đẩy các đầu mút quan hệ ra khỏi top 10, nên em bỏ.
 
 **19. Bạn có claim nhân quả nào không?**
 Không. Ví dụ cộng đồng trùng công ty là tương quan; Wikipedia vốn liệt kê công ty trong infobox.

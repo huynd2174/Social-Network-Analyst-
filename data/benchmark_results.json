@@ -1,15 +1,15 @@
 {
   "all": {
     "questions": 2199,
-    "accuracy": 0.9773
+    "accuracy": 0.9782
   },
   "dev": {
     "questions": 1078,
-    "accuracy": 0.9759
+    "accuracy": 0.9768
   },
   "held_out": {
     "questions": 1121,
-    "accuracy": 0.9786
+    "accuracy": 0.9795
   },
   "breakdown": {
     "category: artist_company": {
@@ -18,11 +18,11 @@
     },
     "category: labelmates": {
       "questions": 330,
-      "accuracy": 0.9727
+      "accuracy": 0.9758
     },
     "category: same_company": {
       "questions": 495,
-      "accuracy": 0.9899
+      "accuracy": 0.9919
     },
     "category: same_group": {
       "questions": 247,
@@ -34,14 +34,14 @@
     },
     "hops: 2": {
       "questions": 1307,
-      "accuracy": 0.9709
+      "accuracy": 0.9725
     },
     "hops: 3": {
       "questions": 550,
       "accuracy": 0.9836
     }
   },
-  "avg_response_ms": 1.11,
+  "avg_response_ms": 0.95,
   "questions_with_label_issues": 61,
   "label_issues": [
     {
@@ -921,7 +921,7 @@
       "hops": 2,
       "label_issue": false,
       "expected": "D",
-      "predicted": "A",
+      "predicted": "C",
       "question": "Nhóm nào là đồng công ty với CIX (nhóm nhạc) dưới Company_Warner Music?"
     },
     {
@@ -1123,17 +1123,6 @@
       "question": "Ahn Yu-jin (nhóm BTS) do Company_HYBE quản lý, đúng hay sai?"
     },
     {
-      "id": "Q00688",
-      "correct": false,
-      "dev": false,
-      "category": "same_company",
-      "hops": 2,
-      "label_issue": false,
-      "expected": "Có",
-      "predicted": "Không",
-      "question": "4minute và 4Minute có cùng công ty quản lý không?"
-    },
-    {
       "id": "Q00508",
       "correct": false,
       "dev": false,
@@ -1165,17 +1154,6 @@
       "expected": "Có",
       "predicted": "Không",
       "question": "Cả RM (rapper) và Ahn Yu-jin đều là thành viên của BTS, đúng không?"
-    },
-    {
-      "id": "Q01388",
-      "correct": false,
-      "dev": true,
-      "category": "labelmates",
-      "hops": 2,
-      "label_issue": false,
-      "expected": "C",
-      "predicted": "A",
-      "question": "Nhóm nào khác cũng thuộc Company_Genie Music giống NU'EST?"
     },
     {
       "id": "Q01550",

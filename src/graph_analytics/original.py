@@ -74,7 +74,10 @@ class OriginalGraphRAGRetriever(Retriever):
     Ranking = context entities in the order the original returns them,
     followed by endpoints of the returned relationships."""
 
-    def __init__(self, data_dir: Path, node_ids, mapping: Dict[str, str], name: str = "Original GraphRAG (2025, keyword mode)"):
+    def __init__(self, data_dir: Path, node_ids, mapping: Dict[str, str], name: str = "Original GraphRAG (2025, keyword mode)",
+                 **rag_kwargs):
+        """rag_kwargs go to GraphRAG, e.g. to run the
+        upgraded entity matching (entity_matching="strict")."""
         self.name = name
         self.ids = list(node_ids)
         self.valid = set(self.ids)
@@ -84,7 +87,7 @@ class OriginalGraphRAGRetriever(Retriever):
             gr.SENTENCE_TRANSFORMERS_AVAILABLE = False
             kg_mod = importlib.import_module("chatbot.knowledge_graph")
             kg = kg_mod.KpopKnowledgeGraph(str(Path(data_dir) / "korean_artists_graph_bfs.json"))
-            self.rag = gr.GraphRAG(knowledge_graph=kg)
+            self.rag = gr.GraphRAG(knowledge_graph=kg, **rag_kwargs)
 
     def _to_merged_id(self, entity_id: str) -> Optional[str]:
         for candidate in (entity_id, *(f"{p}_{entity_id}" for p in ("Company", "Genre", "Occupation", "Instrument"))):

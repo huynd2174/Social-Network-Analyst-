@@ -8,6 +8,11 @@
   detection comparison, company alignment, and retrieval evaluation (BM25,
   char TF-IDF, LSA, entity linking + personalized PageRank, RRF) and
   cited evidence paths between entities.
+- `GraphRAG(entity_matching="strict")`: whole-phrase entity matching replaces
+  the original word-inside-title rule that seeded "10cm (nhóm nhạc)" for any
+  question containing "nhóm" (462 of 1,078 dev questions). Original retriever
+  held-out NDCG@10 0.782 → 0.836; the chatbot uses it (97.7% → 97.8%). The
+  original behaviour stays available as `entity_matching="original"`.
 - Relation-weighted personalized PageRank (membership and management edges
   weighted ×4, tuned on dev) and a graph-first cascade with BM25 fallback.
   Held-out AllEvidence@10 84.5% → 88.0%; the cascade adds nothing on this
@@ -19,7 +24,7 @@
 - `reports/`: figures, metrics, executive summary, before/after audit.
 - `src/chatbot/fact_checker.py` and `src/run_benchmark.py`: deterministic fact
   checking and a full 2,199-question benchmark with a dev / held-out split.
-- Tests (`tests/`, 32), GitHub Actions CI, `requirements.txt`.
+- Tests (`tests/`, 33), GitHub Actions CI, `requirements.txt`.
 - Docs: methodology, data dictionary, Kaggle guide, Vietnamese interview guide.
 
 ### Fixed

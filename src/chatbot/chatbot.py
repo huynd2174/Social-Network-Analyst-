@@ -110,7 +110,8 @@ class KpopChatbot:
         self.rag = GraphRAG(
             knowledge_graph=self.kg,
             use_cache=True,
-            llm_for_understanding=None  # Sẽ set sau khi LLM load xong
+            llm_for_understanding=None,  # Sẽ set sau khi LLM load xong
+            entity_matching="strict",  # 2026: whole-phrase name matching (see GraphRAG)
         )
         
         # 3. Multi-hop Reasoner

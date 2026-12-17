@@ -24,7 +24,9 @@ to 85.8%; NDCG@10 barely moves (0.898).
 Equal-weight hybrid fusion lowers quality.
 
 **Chatbot.** Fixing name matching and adding a graph fact checker raised
-benchmark accuracy from 72.1% to 97.7% (held-out 97.9%).
+benchmark accuracy from 72.1% to 97.8% (held-out 97.9%). Fixing the original
+retriever's entity matching alone (words matched inside titles) lifted its
+held-out NDCG@10 from 0.782 to 0.836 and cut latency from 10 to 3 ms.
 
 **Recommendations.** Gate NER entities, link or drop isolated nodes, use graph
 retrieval as the first stage with text search as a fallback, and index
