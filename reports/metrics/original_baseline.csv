@@ -1,0 +1,9 @@
+original result,value
+Graph (original loader),"4,597 nodes, 6,043 edges"
+Largest component,"2,765 nodes (60.1%)"
+Average path length (LCC),4.455
+Clustering coefficient,0.0553
+Small-world sigma (theoretical random-graph formulas),42.6
+Small-world verdict,True
+PageRank top 5,"Occupation_Diễn viên, Genre_R&B, Genre_Dance-pop, Genre_Hip hop, BTS"
+Louvain communities / modularity,"1,829 / 0.6212"

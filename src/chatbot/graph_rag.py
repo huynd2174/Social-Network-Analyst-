@@ -73,7 +73,8 @@ class GraphRAG:
         knowledge_graph: Optional[KpopKnowledgeGraph] = None,
         embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
         use_cache: bool = True,
-        llm_for_understanding: Optional[Any] = None
+        llm_for_understanding: Optional[Any] = None,
+        entity_matching: str = "original",
     ):
         """
         Initialize GraphRAG.
@@ -83,7 +84,17 @@ class GraphRAG:
             embedding_model: Sentence transformer model for embeddings
             use_cache: Whether to cache embeddings
             llm_for_understanding: Optional LLM for understanding queries (entity extraction + intent detection)
+            entity_matching: "original" (2025 rules) or "strict" (2026 fix).
+                The original rules match names case-insensitively after words
+                such as "nhóm", and match any query word of 3+ letters inside
+                any entity title, so "nhóm" alone pulls in "10cm (nhóm nhạc)".
+                "strict" keeps proper-noun capitalisation after keywords and
+                replaces the substring rule with whole-phrase matching of
+                entity names (without the "(nhóm nhạc)" style qualifier).
         """
+        if entity_matching not in ("original", "strict"):
+            raise ValueError("entity_matching must be 'original' or 'strict'")
+        self.entity_matching = entity_matching
         self.kg = knowledge_graph or KpopKnowledgeGraph()
         self.embedding_model_name = embedding_model
         self.use_cache = use_cache
@@ -209,6 +220,39 @@ class GraphRAG:
         
         print(f"✅ Built FAISS index with {self.faiss_index.ntotal} vectors")
         
+    def _match_entity_phrases(self, query_lower: str, entities: List[Dict], limit: int = 5) -> None:
+        """Strict replacement for the word-in-title rule: an entity matches when
+        its name without qualifier occurs in the query as a whole phrase.
+        Longer names win, and a name inside a longer matched name is dropped
+        ("Super Junior" inside "Super Junior-M")."""
+        if not hasattr(self, '_phrase_index'):
+            index = {}
+            for name in self.kg.graph.nodes():
+                base = self._normalize_entity_name(name).lower().strip()
+                if len(base) >= 3 or (len(base) >= 2 and base.isupper()):
+                    index.setdefault(base, []).append(name)
+            self._phrase_index = sorted(index.items(), key=lambda kv: -len(kv[0]))
+        taken = []  # character spans already matched
+        have = {e['text'].lower() for e in entities}
+        for base, names in self._phrase_index:
+            start = query_lower.find(base)
+            while start != -1:
+                end = start + len(base)
+                before = query_lower[start - 1] if start > 0 else ' '
+                after = query_lower[end] if end < len(query_lower) else ' '
+                if not before.isalnum() and not after.isalnum() and not any(a <= start and end <= b for a, b in taken):
+                    taken.append((start, end))
+                    for name in names:
+                        label = self.kg.graph.nodes[name].get('label', 'Unknown')
+                        if label in ('Genre', 'Occupation', 'Instrument') or name.lower() in have:
+                            continue
+                        entities.append({'text': name, 'type': label, 'method': 'kg_lookup_phrase', 'score': 0.9})
+                        have.add(name.lower())
+                    break
+                start = query_lower.find(base, start + 1)
+            if len(entities) >= limit + 5:
+                break
+
     def _init_entity_patterns(self):
         """Initialize regex patterns for entity extraction."""
         # Common K-pop group and artist name patterns
@@ -216,7 +260,7 @@ class GraphRAG:
             'group': [
                 r'\b(BTS|EXO|BLACKPINK|TWICE|NCT|SEVENTEEN|Stray Kids|ITZY|aespa|NewJeans)\b',
                 r'\b(Red Velvet|Girls\' Generation|Super Junior|Big Bang|2NE1|f\(x\))\b',
-                r'\b(ENHYPEN|TXT|LE SSERAFIM|IVE|NMIXX|(G)I-dle|Kep1er)\b',
+                r'\b(ENHYPEN|TXT|LE SSERAFIM|IVE|NMIXX|\(G\)I-dle|Kep1er)\b',
                 r'\b(GOT7|Monsta X|iKON|WINNER|MAMAMOO|GFRIEND|LOONA)\b',
                 r'\b(SHINee|2PM|B.A.P|Block B|VIXX|BTOB|BEAST|Highlight)\b',
             ],
@@ -306,8 +350,16 @@ class GraphRAG:
             (r'(công ty|company|label|hãng đĩa)\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*)', 'Company'),
             (r'(bài hát|song|ca khúc|track)\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*)', 'Song'),
         ]
+        name_flags = 0 if self.entity_matching == "strict" else re.IGNORECASE
+        if name_flags == 0:
+            # Keywords stay case-insensitive, the name must start with a capital.
+            context_patterns = [(p.replace('(nhóm|group|ban nhạc)', '(?i:nhóm|group|ban nhạc)')
+                                  .replace('(ca sĩ|nghệ sĩ|artist|singer|idol)', '(?i:ca sĩ|nghệ sĩ|artist|singer|idol)')
+                                  .replace('(công ty|company|label|hãng đĩa)', '(?i:công ty|company|label|hãng đĩa)')
+                                  .replace('(bài hát|song|ca khúc|track)', '(?i:bài hát|song|ca khúc|track)'), t)
+                                 for p, t in context_patterns]
         for pattern, entity_type in context_patterns:
-            matches = re.findall(pattern, query, re.IGNORECASE)
+            matches = re.findall(pattern, query, name_flags)
             for match in matches:
                 name = match[1] if isinstance(match, tuple) else match
                 if name:
@@ -327,7 +379,7 @@ class GraphRAG:
             (r'([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*)\s+(thuộc|belongs to|is)\s+(công ty|company)', 'Company'),
         ]
         for pattern, entity_type in before_keyword_patterns:
-            matches = re.findall(pattern, query, re.IGNORECASE)
+            matches = re.findall(pattern, query, name_flags)
             for match in matches:
                 name = match[0] if isinstance(match, tuple) else match
                 if name:
@@ -364,7 +416,11 @@ class GraphRAG:
                         self._entity_base_name_map[base_name.lower()] = []
                     self._entity_base_name_map[base_name.lower()].append(name)
         
-        query_words = query_lower.split()
+        if self.entity_matching == "strict":
+            self._match_entity_phrases(query_lower, entities)
+            query_words = []
+        else:
+            query_words = query_lower.split()
         # Tìm từng word trong query (case-insensitive)
         for word in query_words:
             if len(word) < 3:  # Skip short words

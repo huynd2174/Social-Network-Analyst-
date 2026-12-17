@@ -1,0 +1,11 @@
+,pair,original hops,original path,evidence hops,evidence path,target is an attribute
+1,BTS → BLACKPINK,2,BTS → Jisoo → BLACKPINK,2,BTS → Jisoo → BLACKPINK,False
+2,BLACKPINK → AKMU,3,BLACKPINK → Bekuh Boom → Pop → AKMU,4,BLACKPINK → Universal Music → Psy → YG Entertainment → AKMU,False
+3,Kill This Love (bài hát) → Yet to Come (The Most Beautiful Moment),4,Kill This Love (bài hát) → Bekuh Boom → Pop → BTS → Yet to Come (The Most Beautiful Moment),4,Kill This Love (bài hát) → BLACKPINK → Universal Music → BTS → Yet to Come (The Most Beautiful Moment),False
+4,2 Cool 4 Skool → Yet to Come (The Most Beautiful Moment),2,2 Cool 4 Skool → BTS → Yet to Come (The Most Beautiful Moment),2,2 Cool 4 Skool → BTS → Yet to Come (The Most Beautiful Moment),False
+5,BTS → Universal Music,1,BTS → Universal Music,1,BTS → Universal Music,False
+6,BLACKPINK → Pop,2,BLACKPINK → Bekuh Boom → Pop,2,BLACKPINK → Bekuh Boom → Pop,True
+7,Pdogg → Bekuh Boom,2,Pdogg → Nhạc sĩ → Bekuh Boom,5,Pdogg → Be (album của BTS) → BTS → Universal Music → BLACKPINK → Bekuh Boom,False
+8,RM (rapper) → Bekuh Boom,2,RM (rapper) → Nhạc sĩ → Bekuh Boom,4,RM (rapper) → BTS → Universal Music → BLACKPINK → Bekuh Boom,False
+9,BTS → Hip hop,1,BTS → Hip hop,1,BTS → Hip hop,True
+10,BLACKPINK → YG Entertainment,3,BLACKPINK → Universal Music → Psy → YG Entertainment,3,BLACKPINK → Universal Music → Psy → YG Entertainment,False

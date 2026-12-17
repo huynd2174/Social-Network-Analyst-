@@ -43,3 +43,10 @@ neo4j/
 *.tmp
 *.bak
 *.cache
+
+# Generated
+.pytest_cache/
+dist/
+outputs/
+reports/original_notebook_run/
+reports/original_advanced_run/

@@ -18,12 +18,12 @@ Features:
 """
 
 import os
-import torch
 from typing import Dict, List, Optional, Generator, Any
 from dataclasses import dataclass
 
 # Check available backends
 try:
+    import torch
     from transformers import (
         AutoModelForCausalLM,
         AutoTokenizer,
@@ -34,7 +34,7 @@ try:
     TRANSFORMERS_AVAILABLE = True
 except ImportError:
     TRANSFORMERS_AVAILABLE = False
-    print("⚠️ transformers not installed")
+    print("⚠️ torch/transformers not installed, running in graph-only mode")
 
 try:
     from threading import Thread

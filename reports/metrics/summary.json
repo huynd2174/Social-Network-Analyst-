@@ -1,0 +1,364 @@
+{
+  "generated_with": {
+    "networkx": "3.7",
+    "quick_run": false,
+    "seed": 42
+  },
+  "data": {
+    "raw_nodes": 4735,
+    "raw_edges": 6107,
+    "merged_nodes": 113,
+    "clean_nodes": 4622,
+    "clean_edges": 5954,
+    "schema_violations": 68,
+    "isolated_raw_nodes": 1920
+  },
+  "entity_graph_lcc": {
+    "nodes": 2420.0,
+    "edges": 3923.0,
+    "density": 0.0013402847293636124,
+    "mean_degree": 3.2421487603305783,
+    "median_degree": 2.0,
+    "max_degree": 79.0,
+    "components": 1.0,
+    "largest_component_nodes": 2420.0,
+    "largest_component_share": 1.0,
+    "isolated_nodes": 0.0,
+    "avg_clustering": 0.12198619110187087,
+    "transitivity": 0.04358627420535457,
+    "degree_assortativity": -0.23015068929646076
+  },
+  "artist_network_lcc": {
+    "nodes": 814.0,
+    "edges": 5607.0,
+    "density": 0.01694515716655938,
+    "mean_degree": 13.776412776412776,
+    "median_degree": 9.0,
+    "max_degree": 118.0,
+    "components": 1.0,
+    "largest_component_nodes": 814.0,
+    "largest_component_share": 1.0,
+    "isolated_nodes": 0.0,
+    "avg_clustering": 0.8094981085452501,
+    "transitivity": 0.5171486309557694,
+    "degree_assortativity": 0.12540507475752113
+  },
+  "small_world": [
+    {
+      "graph": "observed",
+      "C": 0.5171486309557694,
+      "avg_clustering": 0.8094981085452501,
+      "L": 3.3382730627306274,
+      "sigma": NaN
+    },
+    {
+      "graph": "erdos_renyi",
+      "C": 0.016810968533336114,
+      "avg_clustering": 0.01671191443017309,
+      "L": 2.82419581795818,
+      "sigma": 26.025290842723507
+    },
+    {
+      "graph": "degree_preserving",
+      "C": 0.05092502988558092,
+      "avg_clustering": 0.055746176724610595,
+      "L": 2.777222140221402,
+      "sigma": 8.448368479538878
+    }
+  ],
+  "communities": [
+    {
+      "method": "louvain",
+      "communities": 28,
+      "modularity": 0.7876180910256311,
+      "coverage": 0.8406831506500128,
+      "performance": 0.9530217048913731,
+      "largest": 198,
+      "singletons": 0,
+      "share_in_top10": 0.5950413223140496,
+      "NMI_vs_louvain": 1.0,
+      "ARI_vs_louvain": 1.0,
+      "runtime_s": 0.07141300699998965
+    },
+    {
+      "method": "label_propagation",
+      "communities": 363,
+      "modularity": 0.6340715412007424,
+      "coverage": 0.651287280142748,
+      "performance": 0.9894516209484829,
+      "largest": 157,
+      "singletons": 0,
+      "share_in_top10": 0.25826446280991733,
+      "NMI_vs_louvain": 0.6778609466709663,
+      "ARI_vs_louvain": 0.23425688628771424,
+      "runtime_s": 0.03164662199998247
+    },
+    {
+      "method": "greedy_modularity",
+      "communities": 34,
+      "modularity": 0.7819160179361452,
+      "coverage": 0.8422125924037727,
+      "performance": 0.9480486779934335,
+      "largest": 204,
+      "singletons": 0,
+      "share_in_top10": 0.6541322314049587,
+      "NMI_vs_louvain": 0.7301282635787625,
+      "ARI_vs_louvain": 0.5409885705431414,
+      "runtime_s": 0.5527148369999964
+    }
+  ],
+  "louvain_stability": {
+    "modularity_mean": 0.7882606313518405,
+    "modularity_std": 0.0012313554937207758,
+    "ari_mean": 0.7741870731576287
+  },
+  "company_alignment": [
+    {
+      "method": "louvain",
+      "nodes": 297.0,
+      "companies": 81.0,
+      "NMI": 0.7808434649982364,
+      "ARI": 0.5359109037172954,
+      "purity": 0.6026936026936027
+    },
+    {
+      "method": "label_propagation",
+      "nodes": 297.0,
+      "companies": 81.0,
+      "NMI": 0.8378367614574154,
+      "ARI": 0.39031008581939636,
+      "purity": 0.8821548821548821
+    },
+    {
+      "method": "greedy_modularity",
+      "nodes": 297.0,
+      "companies": 81.0,
+      "NMI": 0.7743622762435168,
+      "ARI": 0.4965204063457287,
+      "purity": 0.5858585858585859
+    },
+    {
+      "method": "louvain, labels shuffled",
+      "nodes": 297.0,
+      "companies": 81.0,
+      "NMI": 0.4285065246146926,
+      "ARI": 0.010122570121880376,
+      "purity": 0.2222222222222222
+    }
+  ],
+  "original_baseline": {
+    "small_world": {
+      "total_nodes": 4597,
+      "total_edges": 6043,
+      "num_components": 1803,
+      "largest_component_size": 2765,
+      "largest_component_percentage": 60.147922558190125,
+      "average_path_length": 4.454652559516177,
+      "clustering_coefficient": 0.05533287485181201,
+      "diameter": 11,
+      "random_graph_expected_apl": 5.391516371400532,
+      "random_graph_expected_clustering": 0.0015727463874509909,
+      "average_degree": 4.3486437613019895,
+      "small_world_sigma": 42.58156606736801,
+      "low_apl": true,
+      "high_clustering": true,
+      "six_degrees": true,
+      "is_small_world": true
+    },
+    "pagerank_top5": [
+      "Occupation_Diễn viên",
+      "Genre_R&B",
+      "Genre_Dance-pop",
+      "Genre_Hip hop",
+      "BTS"
+    ],
+    "communities": {
+      "method": "Louvain",
+      "total_communities": 1829,
+      "modularity": 0.6211636944990927
+    }
+  },
+  "retrieval_alpha": 0.9,
+  "retrieval_heldout": [
+    {
+      "retriever": "Original GraphRAG (2025, keyword mode)",
+      "MRR": 0.876191892159778,
+      "Recall@1": 0.3085786500148677,
+      "Recall@5": 0.7545346416889682,
+      "Recall@10": 0.8150460898007731,
+      "Precision@5": 0.39625334522747546,
+      "NDCG@10": 0.7820650305570298,
+      "AllEvidence@5": 0.4415700267618198,
+      "AllEvidence@10": 0.5307760927743087,
+      "hidden_recall@10": 0.1871559633027523,
+      "latency_ms_median": 9.925994000013816,
+      "latency_ms_p95": 23.962844000038785,
+      "queries": 1121
+    },
+    {
+      "retriever": "Original GraphRAG + strict entity matching",
+      "MRR": 0.8872435325602142,
+      "Recall@1": 0.30976806422836756,
+      "Recall@5": 0.8287986916443651,
+      "Recall@10": 0.8865596193874518,
+      "Precision@5": 0.43710972346119537,
+      "NDCG@10": 0.8357715219205223,
+      "AllEvidence@5": 0.5396966993755575,
+      "AllEvidence@10": 0.6574487065120428,
+      "hidden_recall@10": 0.3706422018348624,
+      "latency_ms_median": 2.961069999969368,
+      "latency_ms_p95": 10.689934000083667,
+      "queries": 1121
+    },
+    {
+      "retriever": "BM25 (name+infobox)",
+      "MRR": 0.5282429236934143,
+      "Recall@1": 0.11544751709782931,
+      "Recall@5": 0.43874516800475766,
+      "Recall@10": 0.5764198632173654,
+      "Precision@5": 0.2264049955396967,
+      "NDCG@10": 0.43604284498772916,
+      "AllEvidence@5": 0.15700267618198038,
+      "AllEvidence@10": 0.29794826048171275,
+      "hidden_recall@10": 0.0853211009174312,
+      "latency_ms_median": 0.1013239999565485,
+      "latency_ms_p95": 0.133915999981582,
+      "queries": 1121
+    },
+    {
+      "retriever": "BM25 (+relations)",
+      "MRR": 0.8290326805714852,
+      "Recall@1": 0.2605560511448112,
+      "Recall@5": 0.7579542075527802,
+      "Recall@10": 0.8441123996431757,
+      "Precision@5": 0.4012488849241749,
+      "NDCG@10": 0.7488173215537766,
+      "AllEvidence@5": 0.43800178412132024,
+      "AllEvidence@10": 0.5941123996431757,
+      "hidden_recall@10": 0.3302752293577982,
+      "latency_ms_median": 0.10365900004671857,
+      "latency_ms_p95": 0.13804499997149833,
+      "queries": 1121
+    },
+    {
+      "retriever": "TF-IDF char 3-5",
+      "MRR": 0.7128364697053368,
+      "Recall@1": 0.20101100208147488,
+      "Recall@5": 0.6292744573297651,
+      "Recall@10": 0.7533452274754683,
+      "Precision@5": 0.33166815343443357,
+      "NDCG@10": 0.6298733625599503,
+      "AllEvidence@5": 0.3024085637823372,
+      "AllEvidence@10": 0.4656556645851918,
+      "hidden_recall@10": 0.22844036697247708,
+      "latency_ms_median": 2.21534500008147,
+      "latency_ms_p95": 2.680008999959682,
+      "queries": 1121
+    },
+    {
+      "retriever": "Dense LSA-256",
+      "MRR": 0.5769409399204225,
+      "Recall@1": 0.16064525721082368,
+      "Recall@5": 0.4104222420457924,
+      "Recall@10": 0.4989592625631877,
+      "Precision@5": 0.2224799286351472,
+      "NDCG@10": 0.4358670192207397,
+      "AllEvidence@5": 0.11150758251561106,
+      "AllEvidence@10": 0.18108831400535236,
+      "hidden_recall@10": 0.1926605504587156,
+      "latency_ms_median": 3.1897869999966133,
+      "latency_ms_p95": 4.016687999978785,
+      "queries": 1121
+    },
+    {
+      "retriever": "Graph (linking + PPR)",
+      "MRR": 0.9255129348795718,
+      "Recall@1": 0.3267172167707404,
+      "Recall@5": 0.9012042818911686,
+      "Recall@10": 0.9501932798096938,
+      "Precision@5": 0.48135593220338985,
+      "NDCG@10": 0.8950717861326597,
+      "AllEvidence@5": 0.6904549509366636,
+      "AllEvidence@10": 0.8447814451382694,
+      "hidden_recall@10": 0.7165137614678899,
+      "latency_ms_median": 1.2096099999325816,
+      "latency_ms_p95": 1.571176999959789,
+      "queries": 1121
+    },
+    {
+      "retriever": "Graph (relation-weighted PPR)",
+      "MRR": 0.915700267618198,
+      "Recall@1": 0.31853999405292893,
+      "Recall@5": 0.9169640202200416,
+      "Recall@10": 0.9616413916146298,
+      "Precision@5": 0.4920606601248885,
+      "NDCG@10": 0.8984849439717635,
+      "AllEvidence@5": 0.7395182872435325,
+      "AllEvidence@10": 0.8804638715432649,
+      "hidden_recall@10": 0.789908256880734,
+      "latency_ms_median": 1.1907570000175838,
+      "latency_ms_p95": 1.5301619999945615,
+      "queries": 1121
+    },
+    {
+      "retriever": "Cascade (weighted graph -> BM25 fallback)",
+      "MRR": 0.915700267618198,
+      "Recall@1": 0.31853999405292893,
+      "Recall@5": 0.9169640202200416,
+      "Recall@10": 0.9616413916146298,
+      "Precision@5": 0.4920606601248885,
+      "NDCG@10": 0.8984849439717635,
+      "AllEvidence@5": 0.7395182872435325,
+      "AllEvidence@10": 0.8804638715432649,
+      "hidden_recall@10": 0.789908256880734,
+      "latency_ms_median": 1.205079999976988,
+      "latency_ms_p95": 1.546754000059991,
+      "queries": 1121
+    },
+    {
+      "retriever": "Hybrid RRF (BM25 + LSA)",
+      "MRR": 0.7260605610070374,
+      "Recall@1": 0.22123104371097235,
+      "Recall@5": 0.5434136187927445,
+      "Recall@10": 0.6480820695807314,
+      "Precision@5": 0.29045495093666374,
+      "NDCG@10": 0.5782140848761786,
+      "AllEvidence@5": 0.19446922390722568,
+      "AllEvidence@10": 0.31311329170383584,
+      "hidden_recall@10": 0.26697247706422017,
+      "latency_ms_median": 4.510776999950394,
+      "latency_ms_p95": 5.026264999969499,
+      "queries": 1121
+    },
+    {
+      "retriever": "Hybrid RRF (BM25 + Graph)",
+      "MRR": 0.9114927148379423,
+      "Recall@1": 0.31697888789771034,
+      "Recall@5": 0.8673803151947667,
+      "Recall@10": 0.9185994647636039,
+      "Precision@5": 0.4617305976806423,
+      "NDCG@10": 0.8655503520277491,
+      "AllEvidence@5": 0.6181980374665478,
+      "AllEvidence@10": 0.7537912578055308,
+      "hidden_recall@10": 0.5532110091743119,
+      "latency_ms_median": 1.628212000014173,
+      "latency_ms_p95": 1.9899509999277143,
+      "queries": 1121
+    },
+    {
+      "retriever": "Hybrid RRF (BM25 + LSA + Graph)",
+      "MRR": 0.8508308199878226,
+      "Recall@1": 0.28285756764793335,
+      "Recall@5": 0.7395926256318763,
+      "Recall@10": 0.8595747844186739,
+      "Precision@5": 0.39161462979482603,
+      "NDCG@10": 0.7632248187840591,
+      "AllEvidence@5": 0.41570026761819806,
+      "AllEvidence@10": 0.6342551293487957,
+      "hidden_recall@10": 0.46972477064220186,
+      "latency_ms_median": 6.010803999970449,
+      "latency_ms_p95": 7.515902000022834,
+      "queries": 1121
+    }
+  ]
+}

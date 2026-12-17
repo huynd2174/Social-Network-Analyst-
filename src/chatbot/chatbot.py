@@ -18,13 +18,13 @@ from datetime import datetime
 # Support running both as a package (streamlit) and as a script (python .../run_chatbot.py)
 try:
     from .knowledge_graph import KpopKnowledgeGraph
-    from .knowledge_graph_neo4j import KpopKnowledgeGraphNeo4j
+    from .fact_checker import FactChecker
     from .graph_rag import GraphRAG
     from .multi_hop_reasoning import MultiHopReasoner, ReasoningResult, ReasoningStep, ReasoningType
     from .small_llm import SmallLLM, get_llm, TRANSFORMERS_AVAILABLE
 except ImportError:  # Fallback for no-package context
     from knowledge_graph import KpopKnowledgeGraph
-    from knowledge_graph_neo4j import KpopKnowledgeGraphNeo4j
+    from fact_checker import FactChecker
     from graph_rag import GraphRAG
     from multi_hop_reasoning import MultiHopReasoner, ReasoningResult, ReasoningStep, ReasoningType
     from small_llm import SmallLLM, get_llm, TRANSFORMERS_AVAILABLE
@@ -100,6 +100,7 @@ class KpopChatbot:
         if verbose:
             print("  📊 Loading Knowledge Graph...")
         self.kg = KpopKnowledgeGraph(data_path)
+        self.fact_checker = FactChecker(self.kg)
         
         # 2. GraphRAG
         if verbose:
@@ -109,7 +110,8 @@ class KpopChatbot:
         self.rag = GraphRAG(
             knowledge_graph=self.kg,
             use_cache=True,
-            llm_for_understanding=None  # Sẽ set sau khi LLM load xong
+            llm_for_understanding=None,  # Sẽ set sau khi LLM load xong
+            entity_matching="strict",  # 2026: whole-phrase name matching (see GraphRAG)
         )
         
         # 3. Multi-hop Reasoner
@@ -1272,6 +1274,17 @@ QUY TẮC NGHIÊM NGẶT:
         Returns:
             Answer dictionary
         """
+        # Closed-form facts are read directly from the graph; anything the checker
+        # cannot parse falls through to GraphRAG + multi-hop reasoning below.
+        fact = self.fact_checker.check_statement(query)
+        if fact is not None:
+            return {
+                "query": query,
+                "answer": "Có" if fact["holds"] else "Không",
+                "confidence": 1.0,
+                "explanation": fact["explanation"]
+            }
+
         try:
             query_lower = query.lower()
             
@@ -1963,6 +1976,17 @@ QUY TẮC NGHIÊM NGẶT:
         Returns:
             Answer dictionary
         """
+        fact_index = self.fact_checker.choose(query, choices)
+        if fact_index is not None and not return_details:
+            return {
+                "query": query,
+                "choices": choices,
+                "selected_choice": choices[fact_index],
+                "selected_index": fact_index,
+                "selected_letter": chr(65 + fact_index),
+                "confidence": 1.0
+            }
+
         query_lower = query.lower()
         
         # Resolve pronouns BEFORE context retrieval (for MC questions with "nhóm đó", "nhóm này")
@@ -2003,7 +2027,10 @@ QUY TẮC NGHIÊM NGẶT:
                     break
                     
         # Pattern 2: "X thuộc nhóm nào?" - find group in choices
-        elif 'nhóm nào' in query_lower or 'thuộc nhóm' in query_lower:
+        # (labelmate questions also contain "nhóm nào" and belong to Pattern 3)
+        elif ('nhóm nào' in query_lower or 'thuộc nhóm' in query_lower) and not any(
+            k in query_lower for k in ('cùng công ty', 'đồng công ty', 'labelmate', 'giống')
+        ):
             for entity in context['entities']:
                 if entity['type'] == 'Artist':
                     groups = self.kg.get_artist_groups(entity['id'])
